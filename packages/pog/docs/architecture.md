@@ -1,0 +1,48 @@
+# Architecture
+
+```
+src/
+├── index.ts, three.ts, phaser.ts   the three entry points
+├── core/        Pog (lifecycle, recording, export), series, ring buffers, frame statistics
+├── inspectors/  scenes, culling, entities, objects: stores with no engine in them
+├── overlay/     the window: DOM and canvas, no framework
+├── adapters/    Colyseus, WebSocket
+├── three/       feeds scenes and culling from a renderer
+└── phaser/      feeds scenes from a game, as a global plugin
+```
+
+`core`, `inspectors`, `overlay` and `adapters` never import an engine. `three/` does not import `three` either: it uses a
+few properties described in `three/types.ts`, so one build works across releases and both renderers.
+
+## Data flow
+
+The game or an integration calls `record()` on a series, which adds numbers and allocates nothing. Every `bucketMs`
+the flush loop closes the bucket and writes one sample to a ring of 600. The overlay and the export only read those rings.
+
+## How Three.js is measured
+
+- **Per scene:** `renderer.render` is wrapped, which says what is being rendered and for how long.
+- **Draw calls:** `renderer.info.update` is wrapped. Three.js calls it for each draw, so the count is right whoever resets
+  `renderer.info`, and for any number of passes.
+- **Shadows:** `renderer.shadowMap.render` is wrapped, and draws inside it are counted apart.
+- **Culling:** the renderer's own render list (what passed the frustum test) is compared with the scene graph.
+- **Frames:** one browser animation frame in which something was rendered.
+
+POG does not keep a reference to your scenes, so an old level can be freed.
+
+## How Phaser is measured
+
+- **Scenes:** each scene's own events (`preupdate`, `postupdate`, `prerender`, `render`).
+- **Draw calls:** the WebGL context's four draw functions are wrapped and pass straight through. The Canvas renderer has a
+  counter of its own.
+
+## Adding an engine
+
+Create rows with `pog.scenes.add(new TrackedScene(key))`, record frames and draws on them, call `pog.culling.sample()` if
+the engine knows what it culled, and register the clean-up with `pog.onDestroy()`. `three/attachThree.ts` is the example.
+
+## Tests
+
+- `npm test`: the core and the overlay, in jsdom.
+- `npm run test:browser`: the real engines in Chromium. Draw calls are compared with a separate count taken at the WebGL
+  prototypes.

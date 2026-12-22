@@ -1,72 +1,42 @@
 {
-  "name": "phaser-pog",
-  "version": "0.2.0",
-  "description": "POG (Performance Of Game) — live debug overlay for Phaser 3 and Phaser 4 games. Single-player perf debugging + opt-in multiplayer netcode telemetry.",
-  "keywords": [
-    "phaser",
-    "phaser3",
-    "phaser4",
-    "phaser-plugin",
-    "debug",
-    "devtools",
-    "performance",
-    "perf",
-    "fps",
-    "gamedev",
-    "multiplayer",
-    "netcode",
-    "colyseus",
-    "websocket",
-    "culling",
-    "telemetry",
-    "overlay"
-  ],
+  "name": "pog-performance-of-game",
+  "private": true,
+  "description": "Performance tools for browser games: POG (the client) and POS (the server, planned).",
   "license": "MIT",
-  "author": "cx-mikem",
-  "homepage": "https://github.com/cx-mikem/pog-performance-of-game#readme",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/cx-mikem/pog-performance-of-game.git"
-  },
-  "bugs": {
-    "url": "https://github.com/cx-mikem/pog-performance-of-game/issues"
-  },
   "type": "module",
-  "main": "./dist/index.cjs",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "workspaces": ["packages/pog"],
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": { "types": "./packages/pog/dist/index.d.ts", "default": "./packages/pog/dist/index.js" },
+      "require": { "types": "./packages/pog/dist/index.d.cts", "default": "./packages/pog/dist/index.cjs" }
+    },
+    "./three": {
+      "import": { "types": "./packages/pog/dist/three.d.ts", "default": "./packages/pog/dist/three.js" },
+      "require": { "types": "./packages/pog/dist/three.d.cts", "default": "./packages/pog/dist/three.cjs" }
+    },
+    "./phaser": {
+      "import": { "types": "./packages/pog/dist/phaser.d.ts", "default": "./packages/pog/dist/phaser.js" },
+      "require": { "types": "./packages/pog/dist/phaser.d.cts", "default": "./packages/pog/dist/phaser.cjs" }
     }
   },
-  "files": [
-    "dist",
-    "README.md",
-    "LICENSE",
-    "CHANGELOG.md"
-  ],
-  "sideEffects": false,
+  "files": ["packages/pog/dist"],
   "scripts": {
-    "build": "tsup",
-    "dev": "tsup --watch",
-    "typecheck": "tsc --noEmit",
-    "prepublishOnly": "npm run typecheck && npm run build"
-  },
-  "peerDependencies": {
-    "phaser": ">=3.60.0 <5.0.0"
+    "build": "npm run build -w performance-of-game",
+    "typecheck": "npm run typecheck -w performance-of-game",
+    "test": "npm test -w performance-of-game",
+    "test:browser": "npm run test:browser -w performance-of-game",
+    "prepare": "npm run build"
   },
   "devDependencies": {
+    "@types/three": "^0.187.0",
+    "esbuild": "^0.25.0",
+    "jsdom": "^26.0.0",
     "phaser": "^4.1.0",
+    "phaser3": "npm:phaser@^3.90.0",
+    "three": "^0.187.0",
+    "three-150": "npm:three@0.150.1",
     "tsup": "^8.0.0",
-    "typescript": "^5.3.0"
-  },
-  "engines": {
-    "node": ">=18"
-  },
-  "publishConfig": {
-    "access": "public"
+    "typescript": "^5.3.0",
+    "vitest": "^3.0.0"
   }
 }
