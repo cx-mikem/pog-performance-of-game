@@ -21,9 +21,9 @@ monitorColyseus(Room, {
 In the game, after joining a room:
 
 ```ts
-import { attachColyseus } from "performance-of-game";
+import { pog } from "performance-of-game/hook";
 
-attachColyseus(room, pog);
+pog.room(room);
 ```
 
 Open the overlay and pick **server**. Install both sides from the same version of POG:
@@ -34,8 +34,8 @@ npm install performance-of-game@github:cx-mikem/pog-performance-of-game
 
 ## Who can see it
 
-`allow` decides, for each client. Without it, everyone can see the numbers during development, and **nobody** can when
-`NODE_ENV` is `"production"`. A client you let in sees the names, ids and load of every room in the process, and the names of
+`allow` decides, for each client. Without it, everyone can see the numbers during development, and in production, when
+`NODE_ENV` is `"production"`, POG-server does not even start. A client you let in sees the names, ids and load of every room in the process, and the names of
 your message types and `measure()` parts. It never sees the content of a message.
 
 ## Name the parts of your tick

@@ -27,7 +27,7 @@ export class TrackedScene {
 export class SceneInspector<T extends TrackedScene = TrackedScene> {
   protected readonly tracked = new Map<string, T>();
 
-  constructor(protected readonly bucketMs = 100) {}
+  constructor(readonly bucketMs = 100) {}
 
   /** Add a row. Integrations create the row; `key` must be free. */
   add<U extends T>(row: U): U {

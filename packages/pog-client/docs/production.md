@@ -2,38 +2,51 @@
 
 POG is a development tool. Usually you want it out of the build your players get.
 
-## Leave it out
+## The hook leaves it out for you
 
-Load it with a dynamic import behind a build-time condition. A bundler then drops it from the production build.
+`performance-of-game/hook` is the real thing only when your bundler says it is building for development. Otherwise it is a
+file of empty functions. If something is set up wrong you get the empty one, so the mistake shows as "POG does not open", never
+as POG in front of your players.
+
+| Tool | In development | In production |
+| --- | --- | --- |
+| Vite | nothing to set | nothing left in the bundle |
+| webpack | nothing to set (`mode: "development"`) | about 150 characters of empty calls |
+| esbuild | `--conditions=development` | about 150 characters of empty calls |
+
+These are what `npm run test:builds` checks on Vite 7, webpack 5 and esbuild 0.25. Other tools work if they support the
+`development` condition of package `exports`; look for POG in the built files before you trust it.
+
+## Profile an optimised build
+
+Point the hook at the real one, and keep that build off your public site:
 
 ```ts
-// Three.js
+// vite.config.ts
+export default defineConfig({
+  resolve: { alias: process.env.POG_ON === "1" ? { "performance-of-game/hook": "performance-of-game/hook/on" } : {} },
+});
+```
+
+```sh
+POG_ON=1 npm run build
+```
+
+## Without the hook
+
+Put your own import behind a build-time condition, and the bundler drops it from the production build:
+
+```ts
 if (import.meta.env.DEV) {
   const { registerThreePog } = await import("performance-of-game/three");
   registerThreePog(renderer);
 }
 ```
 
-```ts
-// Phaser
-let config: Phaser.Types.Core.GameConfig = { type: Phaser.AUTO, scene: [World] };
-if (import.meta.env.DEV) {
-  const { registerPog } = await import("performance-of-game/phaser");
-  config = registerPog(config);
-}
-new Phaser.Game(config);
-```
+## The server
 
-## Or load it only when asked
-
-This costs players nothing, and lets you profile the real build with `?pog=1`:
-
-```ts
-if (new URLSearchParams(location.search).has("pog")) {
-  const { registerThreePog } = await import("performance-of-game/three");
-  registerThreePog(renderer);
-}
-```
+`monitorColyseus(Room)` without `allow` does nothing at all when `NODE_ENV` is `"production"`. See
+[POG-server](../../pog-server).
 
 ## What it does while it runs
 

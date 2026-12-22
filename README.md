@@ -19,27 +19,29 @@ Both are shown in one window inside your game, so you can tell at once whether a
 npm install performance-of-game@github:cx-mikem/pog-performance-of-game
 ```
 
+Hand POG what your game creates, where it creates it. The files do not need to know about each other, and the order does not
+matter.
+
 ```ts
-import { registerThreePog } from "performance-of-game/three";
-registerThreePog(renderer);
+import { pog } from "performance-of-game/hook";
+
+pog.renderer(renderer);   // Three.js: where you create the renderer
+pog.game(game);           // or Phaser: where you create the game
+pog.room(room);           // Colyseus, if you use it: after joining
 ```
 
-```ts
-import { registerPog } from "performance-of-game/phaser";
-new Phaser.Game(registerPog(config));
-```
-
-Press `` ` `` (backtick) in the game. For the server tab, add one line on each side:
+For the server tab, one line on the server, before it listens:
 
 ```ts
-import { monitorColyseus } from "performance-of-game/server";   // server, before it listens
+import { Room } from "colyseus";
+import { monitorColyseus } from "performance-of-game/server";
+
 monitorColyseus(Room);
 ```
 
-```ts
-import { attachColyseus } from "performance-of-game";           // client, after joining
-attachColyseus(room, pog);
-```
+**In development** (`npm run dev`), press `` ` `` (backtick) in the game, or add `?pog_on=1` to the address.
+**In a production build** those calls are empty functions and players download none of POG. Vite and webpack need no setup for
+this; [other tools need one setting](./packages/pog-client/docs/production.md).
 
 More in [POG-client's README](./packages/pog-client) and [POG-server's README](./packages/pog-server), including who may see
 the server's numbers in production.
@@ -55,6 +57,7 @@ performance problem, attach the JSON from the overlay's **export** button.
 npm install           # also builds
 npm test              # unit tests
 npm run test:browser  # the real engines in Chromium, needs Playwright (see packages/pog-client/test/browser/run.mjs)
+npm run test:builds   # Vite, webpack and esbuild: no POG in a production build
 npm run test:colyseus # real Colyseus servers; installs them on the first run
 npm run typecheck
 ```

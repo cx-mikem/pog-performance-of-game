@@ -22,11 +22,15 @@ POG now supports Three.js as well as Phaser. The package is renamed from `phaser
 | `frameSpeed` (px/f) on tracked sprites | `speed` (u/s) |
 | `{ unit: "B/s", aggregate: "sum" }` | `{ unit: "B/s", aggregate: "rate" }` |
 | `subscribe()` on inspectors | Removed. Nothing used it |
+| `?pog=1` | `?pog_on=1`, remembered by the browser tab until `?pog_on=0` |
 | `new PogPlugin(manager, options)` | Options go in the plugin entry's `data` |
 
 `pog.sprites` and `defaultTab: "sprites"` still work; the new name is `objects`.
 
 ### Added
+- **The hook**, `performance-of-game/hook`: `pog.renderer()`, `pog.game()` and `pog.room()` from anywhere in your code. It is
+  there in development and empty in a production build.
+- `attachPhaser(pog, game)`: attach to a Phaser game that is already running.
 - **POG-server**: `monitorColyseus(Room)` from `performance-of-game/server`, for Colyseus 0.16 to 0.18, and a **server** tab
   that shows its numbers in the game. `measure()` names parts of a tick. `performance-of-game/server/register` loads it
   without a code change.

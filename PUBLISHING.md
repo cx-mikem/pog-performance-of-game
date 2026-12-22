@@ -16,7 +16,7 @@ that the name is still free with `npm view performance-of-game`: a 404 means it 
 
 ```sh
 npm login
-npm test && npm run test:browser && npm run test:colyseus
+npm test && npm run test:browser && npm run test:builds && npm run test:colyseus
 npm pack --dry-run        # must list both packages/*/dist folders, and the READMEs, LICENSE, CHANGELOG.md, package.json
 npm publish
 ```

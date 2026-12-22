@@ -54,6 +54,28 @@
         "default": "./packages/pog-client/dist/index.cjs"
       }
     },
+    "./hook": {
+      "import": {
+        "types": "./packages/pog-client/dist/hook.d.ts",
+        "development": "./packages/pog-client/dist/hook.js",
+        "default": "./packages/pog-client/dist/hook-off.js"
+      },
+      "require": {
+        "types": "./packages/pog-client/dist/hook.d.cts",
+        "development": "./packages/pog-client/dist/hook.cjs",
+        "default": "./packages/pog-client/dist/hook-off.cjs"
+      }
+    },
+    "./hook/on": {
+      "import": {
+        "types": "./packages/pog-client/dist/hook.d.ts",
+        "default": "./packages/pog-client/dist/hook.js"
+      },
+      "require": {
+        "types": "./packages/pog-client/dist/hook.d.cts",
+        "default": "./packages/pog-client/dist/hook.cjs"
+      }
+    },
     "./three": {
       "import": {
         "types": "./packages/pog-client/dist/three.d.ts",
@@ -103,7 +125,8 @@
     "test:browser": "npm run test:browser -w pog-client",
     "test:colyseus": "npm run test:colyseus -w pog-server",
     "prepare": "npm run build",
-    "prepublishOnly": "npm run typecheck && npm test"
+    "prepublishOnly": "npm run typecheck && npm test",
+    "test:builds": "npm run test:builds -w pog-client"
   },
   "peerDependencies": {
     "phaser": ">=3.60.0 <5.0.0",

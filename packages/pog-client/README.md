@@ -2,7 +2,7 @@
 
 The browser half of POG, Performance Of Game. These pages call it POG for short.
 
-A live performance overlay and session log for **Three.js** and **Phaser** games. Add one line, press `` ` `` (backtick), and
+A live performance overlay and session log for **Three.js** and **Phaser** games. Add a line, press `` ` `` (backtick), and
 see frame time, draw calls, triangles, culling and network traffic as they change. Export the session as JSON for a bug report.
 
 ![Scenes tab on a Three.js game](./docs/images/three-scenes.png)
@@ -27,29 +27,29 @@ npm install performance-of-game@github:cx-mikem/pog-performance-of-game
 
 It is not on npm yet. POG has no dependencies, and you need only the engine you use.
 
-## Three.js
+## Add it to your game
 
 ```ts
-import { registerThreePog } from "performance-of-game/three";
+import { pog } from "performance-of-game/hook";
 
-const pog = registerThreePog(renderer, { title: "MY GAME" });
+pog.renderer(renderer);   // Three.js: where you create the renderer
+pog.game(game);           // or Phaser: where you create the game
+pog.room(room);           // Colyseus, if you use it: after joining
 ```
 
-That is all: POG sees every `renderer.render()`, so each scene gets a row by itself. Name your scenes
-(`scene.name = "World"`) to tell them apart.
+Call them from anywhere, in any order. Every scene gets a row by itself; in Three.js, name yours (`scene.name = "World"`) to
+tell them apart. Options go with the first `renderer` or `game` call: `pog.renderer(renderer, { title: "MY GAME", hotkey: "F9" })`.
 
-## Phaser
+In development, press `` ` `` or add `?pog_on=1` to the address. In a production build the calls are empty functions, and
+players download none of POG. How that works, and what tools other than Vite and webpack need, is in
+[Production](./docs/production.md).
 
-```ts
-import Phaser from "phaser";
-import { registerPog } from "performance-of-game/phaser";
-
-new Phaser.Game(registerPog({ type: Phaser.AUTO, scene: [World] }, { title: "MY GAME" }));
-```
-
-Every scene is tracked as it starts, and `this.pog` is available in each one.
+`pog.ready((p) => ...)` gives you everything else, such as `p.track("ping", ms)`. It is never called in production.
 
 ![Scenes tab on a Phaser game](./docs/images/phaser-scenes.png)
+
+You can also create POG yourself, with `registerThreePog(renderer)` or `registerPog(phaserConfig)`: see
+[Getting started](./docs/getting-started.md). It is then in every build you put it in.
 
 ## Another engine, or none
 
@@ -77,12 +77,7 @@ Click a row for its statistics and charts. Drag the header to move the window.
 
 ## Network
 
-```ts
-import { attachColyseus } from "performance-of-game";
-const detach = attachColyseus(room, pog);
-```
-
-This also fills the **server** tab when the server runs [POG-server](../pog-server).
+`pog.room(room)`, or `attachColyseus(room, pog)` with a `Pog` of your own, records the traffic of a Colyseus room. It also fills the **server** tab when the server runs [POG-server](../pog-server).
 
 There is an adapter for a raw `WebSocket` too, and `pog.recordMessage()` for anything else.
 

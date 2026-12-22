@@ -55,7 +55,9 @@ export function monitorColyseus(RoomClass: { prototype: any }, options: MonitorO
   if (missing.length > 0) {
     throw new Error(`monitorColyseus: pass the Room class of Colyseus 0.16 to 0.18 (no ${missing.join(", ")} on what it got)`);
   }
-  const allow = options.allow ?? (() => process.env.NODE_ENV !== "production");
+  // Nobody could be let in, so leave Colyseus exactly as it is.
+  if (!options.allow && process.env.NODE_ENV === "production") return () => {};
+  const allow = options.allow ?? (() => true);
   const allStats = new WeakMap<object, RoomStats>();
   /** Rooms someone has joined. One whose `onCreate` failed never gets here. */
   const live = new Set<RoomStats>();

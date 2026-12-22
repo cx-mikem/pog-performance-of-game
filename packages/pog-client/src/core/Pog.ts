@@ -15,7 +15,11 @@ export interface PogOptions {
   title?: string;
   /** `KeyboardEvent.key` that toggles the overlay. */
   hotkey?: string;
-  /** `?<urlFlag>=1` starts the overlay visible. `false` turns the flag off. */
+  /**
+   * `?<urlFlag>=1` starts the overlay visible, and the browser tab remembers it
+   * until `?<urlFlag>=0`: a login page often drops the address's parameters.
+   * `false` turns the flag off.
+   */
   urlFlag?: string | false;
   startVisible?: boolean;
   /** Aggregation window for every series, in ms. */
@@ -29,7 +33,7 @@ export interface PogOptions {
 const DEFAULTS: Required<PogOptions> = {
   title: "POG",
   hotkey: "`",
-  urlFlag: "pog",
+  urlFlag: "pog_on",
   startVisible: false,
   bucketMs: 100,
   messageBufferSize: 1024,
@@ -100,7 +104,7 @@ export class Pog<S extends SceneInspector = SceneInspector> implements PogSink {
     const timer = window.setInterval(() => this.flush(), this.opts.bucketMs);
     this.onDestroy(() => window.clearInterval(timer));
 
-    if (this.opts.startVisible || this.urlFlagPresent()) this.show();
+    if (this.opts.startVisible || this.urlFlagOn()) this.show();
     return this;
   }
 
@@ -224,9 +228,16 @@ export class Pog<S extends SceneInspector = SceneInspector> implements PogSink {
     URL.revokeObjectURL(url);
   }
 
-  private urlFlagPresent(): boolean {
-    if (!this.opts.urlFlag) return false;
-    return new URLSearchParams(window.location.search).get(this.opts.urlFlag) === "1";
+  private urlFlagOn(): boolean {
+    const { urlFlag } = this.opts;
+    if (!urlFlag) return false;
+    const given = new URLSearchParams(window.location.search).get(urlFlag);
+    try {
+      if (given === "0" || given === "1") sessionStorage.setItem(`pog:${urlFlag}`, given);
+      return (given ?? sessionStorage.getItem(`pog:${urlFlag}`)) === "1";
+    } catch {
+      return given === "1"; // storage blocked: only the address counts
+    }
   }
 }
 

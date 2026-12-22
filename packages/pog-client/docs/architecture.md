@@ -2,13 +2,14 @@
 
 ```
 src/
-├── index.ts, three.ts, phaser.ts   the three entry points
+├── index.ts, three.ts, phaser.ts   the entry points for creating POG yourself
+├── hook.ts, hook-off.ts            `performance-of-game/hook` in development, and in every other build
 ├── core/        Pog (lifecycle, recording, export), series, ring buffers, frame statistics
 ├── inspectors/  scenes, culling, entities, objects, server: stores with no engine in them
 ├── overlay/     the window: DOM and canvas, no framework
 ├── adapters/    Colyseus (and asking POG-server for its numbers), WebSocket
 ├── three/       feeds scenes and culling from a renderer
-└── phaser/      feeds scenes from a game, as a global plugin
+└── phaser/      feeds scenes from a game, running or not, and the global plugin
 ```
 
 `core`, `inspectors`, `overlay` and `adapters` never import an engine. `three/` does not import `three` either: it uses a
@@ -48,6 +49,7 @@ the engine knows what it culled, and register the clean-up with `pog.onDestroy()
 
 ## Tests
 
+- `npm run test:builds`: Vite, webpack and esbuild leave no POG in a production build, and the hook works in Vite's dev server.
 - `npm test`: the core and the overlay, in jsdom.
 - `npm run test:browser`: the real engines in Chromium. Draw calls are compared with a separate count taken at the WebGL
   prototypes.

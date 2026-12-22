@@ -20,6 +20,8 @@ const CASES = {
   "phaser-4-canvas": { entry: "phaser4.ts", query: "?canvas" },
   // `phaser` inside POG must be the same Phaser as the game's.
   "phaser-3": { entry: "phaser3.ts", alias: { phaser: "phaser3" } },
+  "hook-phaser-4": { entry: "hookPhaser4.ts" },
+  "hook-phaser-3": { entry: "hookPhaser3.ts", alias: { phaser: "phaser3" } },
 };
 
 const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });

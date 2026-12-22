@@ -8,7 +8,7 @@ Pass these to `registerThreePog(renderer, options)`, `registerPog(config, option
 | --- | --- | --- |
 | `title` | `"POG"` | Header text |
 | `hotkey` | `` "`" `` | The `KeyboardEvent.key` that toggles the overlay, such as `"F9"` |
-| `urlFlag` | `"pog"` | `?pog=1` opens the overlay. `false` turns this off |
+| `urlFlag` | `"pog_on"` | `?pog_on=1` opens the overlay, and the browser tab remembers it until `?pog_on=0`. `false` turns this off |
 | `startVisible` | `false` | Open at start |
 | `bucketMs` | `100` | Width of one sample. A series keeps 600 samples: one minute at 100 ms, five at 500 ms |
 | `messageBufferSize` | `1024` | Network messages kept |

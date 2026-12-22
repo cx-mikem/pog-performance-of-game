@@ -3,7 +3,8 @@
 ## The overlay does not open
 
 - Click the game first: the key is ignored while a text field has focus.
-- Try `?pog=1` in the address.
+- Try `?pog_on=1` in the address.
+- With the hook, POG is only in development builds. See [Production](./production.md).
 - If `` ` `` is hard to type on your keyboard, set another [`hotkey`](./options.md).
 
 ## Three.js: a scene is missing, or is called "scene #2"

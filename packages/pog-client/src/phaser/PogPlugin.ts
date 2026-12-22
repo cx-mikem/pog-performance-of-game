@@ -1,6 +1,8 @@
 import Phaser from "phaser";
 import { Pog, type PogOptions } from "../core/Pog";
 import type { PogSink, SeriesOptions, SessionExport, TransportDirection } from "../core/Telemetry";
+import { attachPhaser } from "./attachPhaser";
+import { phaserVersion } from "./events";
 import { PhaserSceneInspector } from "./PhaserSceneInspector";
 
 export interface PhaserPogOptions extends PogOptions {
@@ -21,10 +23,11 @@ export class PogPlugin extends Phaser.Plugins.BasePlugin implements PogSink {
 
   /** Phaser passes the plugin entry's `data` here, not to the constructor. */
   init(data?: PhaserPogOptions | null): void {
+    phaserVersion.known = Phaser.VERSION;
     const { autoAttachScenes = true, drawCalls = true, ...opts } = data ?? {};
     this.core = new Pog(opts, (bucketMs) => new PhaserSceneInspector(bucketMs, drawCalls)).start();
     this.core.onDestroy(() => this.core.scenes.detachAll());
-    if (autoAttachScenes) this.installSceneAutoAttach();
+    if (autoAttachScenes) this.core.onDestroy(attachPhaser(this.core, this.pluginManager.game, { drawCalls }));
   }
 
   destroy(): void {
@@ -55,31 +58,6 @@ export class PogPlugin extends Phaser.Plugins.BasePlugin implements PogSink {
   toggle(): void { this.core.toggle(); }
   exportSession(): SessionExport { return this.core.exportSession(); }
   downloadSession(filename?: string): void { this.core.downloadSession(filename); }
-
-  /**
-   * Phaser announces a scene's start only on that scene's own emitter, and does
-   * not announce `game.scene.add()` at all. So each frame looks for scenes not
-   * seen yet, and listens to each one for its later restarts.
-   */
-  private installSceneAutoAttach(): void {
-    const { game } = this.pluginManager;
-    const seen = new Map<Phaser.Scene, () => void>();
-    const scan = (): void => {
-      for (const scene of game.scene.scenes) {
-        if (seen.has(scene)) continue;
-        const attach = (): void => { this.core.scenes.attach(scene); };
-        seen.set(scene, attach);
-        scene.events.on(Phaser.Scenes.Events.START, attach);
-        scene.events.once(Phaser.Scenes.Events.DESTROY, () => seen.delete(scene));
-        if (scene.sys.isActive()) attach();
-      }
-    };
-    game.events.on(Phaser.Core.Events.PRE_STEP, scan);
-    this.core.onDestroy(() => {
-      game.events.off(Phaser.Core.Events.PRE_STEP, scan);
-      seen.forEach((attach, scene) => scene.events.off(Phaser.Scenes.Events.START, attach));
-    });
-  }
 }
 
 /** Add POG to a game config as a global plugin, reachable as `this.pog` in every scene. */

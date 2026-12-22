@@ -1,6 +1,7 @@
-import Phaser from "phaser";
+import type Phaser from "phaser";
 import { patchMethod } from "../core/patch";
 import type { TrackedScene } from "../inspectors/SceneInspector";
+import { GameEvents, SceneEvents } from "./events";
 
 const GL_DRAWS = ["drawArrays", "drawElements", "drawArraysInstanced", "drawElementsInstanced"] as const;
 
@@ -45,7 +46,7 @@ class DrawCounter {
     } else {
       this.count = () => renderer.drawCount ?? 0;
     }
-    game.events.on(Phaser.Core.Events.POST_RENDER, this.endFrame, this);
+    game.events.on(GameEvents.POST_RENDER, this.endFrame, this);
   }
 
   add(scene: Phaser.Scene, tracked: TrackedScene): () => void {
@@ -57,7 +58,7 @@ class DrawCounter {
       this.mark = this.count();
       draws.rendered = true;
     };
-    const { PRE_RENDER } = Phaser.Scenes.Events;
+    const { PRE_RENDER } = SceneEvents;
     scene.events.on(PRE_RENDER, begin);
     return () => {
       if (this.scenes.get(tracked) !== draws) return;
@@ -86,7 +87,7 @@ class DrawCounter {
   }
 
   private dispose(): void {
-    this.game.events.off(Phaser.Core.Events.POST_RENDER, this.endFrame, this);
+    this.game.events.off(GameEvents.POST_RENDER, this.endFrame, this);
     for (const fn of this.restore) fn();
     counters.delete(this.game);
   }

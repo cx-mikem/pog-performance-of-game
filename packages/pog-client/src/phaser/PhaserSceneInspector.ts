@@ -1,8 +1,9 @@
-import Phaser from "phaser";
+import type Phaser from "phaser";
 import { FrameStats } from "../core/FrameStats";
 import { gpuName } from "../core/gpuName";
 import { SceneInspector, TrackedScene } from "../inspectors/SceneInspector";
 import { instrumentDrawCalls } from "./drawCalls";
+import { phaserVersion, SceneEvents as E } from "./events";
 
 const OBJECT_COUNT_INTERVAL_MS = 250;
 
@@ -43,7 +44,7 @@ export class PhaserTrackedScene extends TrackedScene {
   start(): void {
     if (this.active) return;
     this.active = true;
-    const E = Phaser.Scenes.Events, on = this.scene.events;
+    const on = this.scene.events;
     on.on(E.PRE_UPDATE, this.onPreUpdate, this);
     on.on(E.POST_UPDATE, this.onPostUpdate, this);
     on.on(E.PRE_RENDER, this.onPreRender, this);
@@ -58,7 +59,7 @@ export class PhaserTrackedScene extends TrackedScene {
   stop(): void {
     if (!this.active) return;
     this.active = false;
-    const E = Phaser.Scenes.Events, on = this.scene.events;
+    const on = this.scene.events;
     on.off(E.PRE_UPDATE, this.onPreUpdate, this);
     on.off(E.POST_UPDATE, this.onPostUpdate, this);
     on.off(E.PRE_RENDER, this.onPreRender, this);
@@ -95,7 +96,8 @@ export class PhaserTrackedScene extends TrackedScene {
   }
 
   private captureMeta(): void {
-    this.meta.engine = `Phaser ${Phaser.VERSION}`;
+    const version = phaserVersion.known ?? (globalThis as { Phaser?: { VERSION?: string } }).Phaser?.VERSION;
+    this.meta.engine = version ? `Phaser ${version}` : "Phaser";
     const renderer = this.scene.game.renderer as { gl?: WebGLRenderingContext; type?: number } | null;
     if (!renderer) this.meta.renderer = "Headless";
     else if (renderer.gl) {
@@ -106,6 +108,18 @@ export class PhaserTrackedScene extends TrackedScene {
   }
 }
 
+/** Track a scene in `scenes`. Safe to call again: a scene that restarted resumes its row. */
+export function trackScene(scenes: SceneInspector<TrackedScene>, scene: Phaser.Scene, countDraws: boolean): PhaserTrackedScene {
+  const key = scene.scene.key || `scene_${scenes.list().length}`;
+  let t = scenes.get(key);
+  if (!(t instanceof PhaserTrackedScene) || t.scene !== scene) {
+    if (t instanceof PhaserTrackedScene) t.stop();
+    t = scenes.add(new PhaserTrackedScene(key, scene, scenes.bucketMs, countDraws));
+  }
+  (t as PhaserTrackedScene).start();
+  return t as PhaserTrackedScene;
+}
+
 export class PhaserSceneInspector extends SceneInspector<PhaserTrackedScene> {
   constructor(bucketMs: number, private readonly countDraws: boolean) {
     super(bucketMs);
@@ -113,14 +127,7 @@ export class PhaserSceneInspector extends SceneInspector<PhaserTrackedScene> {
 
   /** Track a scene. Safe to call again: a scene that restarted resumes its row. */
   attach(scene: Phaser.Scene): PhaserTrackedScene {
-    const key = scene.scene.key || `scene_${this.tracked.size}`;
-    let t = this.tracked.get(key);
-    if (!t || t.scene !== scene) {
-      t?.stop();
-      t = this.add(new PhaserTrackedScene(key, scene, this.bucketMs, this.countDraws));
-    }
-    t.start();
-    return t;
+    return trackScene(this as unknown as SceneInspector, scene, this.countDraws);
   }
 
   detach(key: string): void {
