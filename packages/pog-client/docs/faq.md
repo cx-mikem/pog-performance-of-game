@@ -34,4 +34,4 @@ Call `pog.destroy()` and register again.
 
 ## Does it watch my server?
 
-No, that is [POS](../../pos), which is planned.
+No, that is [POG-server](../../pog-server), which is planned.

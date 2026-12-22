@@ -8,7 +8,7 @@ POG is not on npm yet. Install it from GitHub:
 npm install performance-of-game@github:cx-mikem/pog-performance-of-game
 ```
 
-It builds during the install, so the first one takes a little longer. You can also copy `packages/pog/src` into your
+It builds during the install, so the first one takes a little longer. You can also copy `packages/pog-client/src` into your
 project: it is plain TypeScript with no dependencies.
 
 There are three entry points. Import from the one for your engine; it includes everything in the core.

@@ -1,15 +1,15 @@
-# Performance tools for browser games
+# POG: Performance Of Game
 
-Two products, one for each half of a multiplayer game.
+Performance tools for multiplayer browser games. Two products, one for each half of the game.
 
 | | What it watches | Works with | Status |
 | --- | --- | --- | --- |
-| **[POG](./packages/pog)**, Performance Of Game | The **client**: frame time, draw calls, triangles, culling, GPU memory, entities, network traffic | Three.js, Phaser 3.60+ and Phaser 4 | 0.3.0 |
-| **[POS](./packages/pos)**, Performance Of Server | The **server**: a monitor for Colyseus | Colyseus | Planned, not built |
+| **[POG-client](./packages/pog-client)** | The **client**: frame time, draw calls, triangles, culling, GPU memory, entities, network traffic | Three.js, Phaser 3.60+ and Phaser 4 | 0.3.0 |
+| **[POG-server](./packages/pog-server)** | The **server**: a monitor for Colyseus | Colyseus | Planned, not built |
 
-![POG on a Three.js game](./packages/pog/docs/images/three-scenes.png)
+![POG-client on a Three.js game](./packages/pog-client/docs/images/three-scenes.png)
 
-## Install POG
+## Install POG-client
 
 ```sh
 npm install performance-of-game@github:cx-mikem/pog-performance-of-game
@@ -25,7 +25,7 @@ import { registerPog } from "performance-of-game/phaser";
 new Phaser.Game(registerPog(config));
 ```
 
-Press `` ` `` (backtick) in the game. The rest is in [POG's README](./packages/pog).
+Press `` ` `` (backtick) in the game. The rest is in [POG-client's README](./packages/pog-client).
 
 ## Feedback
 
@@ -37,7 +37,7 @@ performance problem, attach the JSON from the overlay's **export** button.
 ```sh
 npm install           # also builds
 npm test              # unit tests
-npm run test:browser  # the real engines in Chromium, needs Playwright (see packages/pog/test/browser/run.mjs)
+npm run test:browser  # the real engines in Chromium, needs Playwright (see packages/pog-client/test/browser/run.mjs)
 npm run typecheck
 ```
 

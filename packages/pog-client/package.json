@@ -9,11 +9,11 @@
   ],
   "license": "MIT",
   "author": "cx-mikem",
-  "homepage": "https://github.com/cx-mikem/pog-performance-of-game/tree/main/packages/pog#readme",
+  "homepage": "https://github.com/cx-mikem/pog-performance-of-game/tree/main/packages/pog-client#readme",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/cx-mikem/pog-performance-of-game.git",
-    "directory": "packages/pog"
+    "directory": "packages/pog-client"
   },
   "bugs": {
     "url": "https://github.com/cx-mikem/pog-performance-of-game/issues"

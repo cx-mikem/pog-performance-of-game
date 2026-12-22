@@ -1,25 +1,25 @@
 {
   "name": "pog-performance-of-game",
   "private": true,
-  "description": "Performance tools for browser games: POG (the client) and POS (the server, planned).",
+  "description": "Performance tools for browser games: POG-client, and POG-server (planned).",
   "license": "MIT",
   "type": "module",
-  "workspaces": ["packages/pog"],
+  "workspaces": ["packages/pog-client"],
   "exports": {
     ".": {
-      "import": { "types": "./packages/pog/dist/index.d.ts", "default": "./packages/pog/dist/index.js" },
-      "require": { "types": "./packages/pog/dist/index.d.cts", "default": "./packages/pog/dist/index.cjs" }
+      "import": { "types": "./packages/pog-client/dist/index.d.ts", "default": "./packages/pog-client/dist/index.js" },
+      "require": { "types": "./packages/pog-client/dist/index.d.cts", "default": "./packages/pog-client/dist/index.cjs" }
     },
     "./three": {
-      "import": { "types": "./packages/pog/dist/three.d.ts", "default": "./packages/pog/dist/three.js" },
-      "require": { "types": "./packages/pog/dist/three.d.cts", "default": "./packages/pog/dist/three.cjs" }
+      "import": { "types": "./packages/pog-client/dist/three.d.ts", "default": "./packages/pog-client/dist/three.js" },
+      "require": { "types": "./packages/pog-client/dist/three.d.cts", "default": "./packages/pog-client/dist/three.cjs" }
     },
     "./phaser": {
-      "import": { "types": "./packages/pog/dist/phaser.d.ts", "default": "./packages/pog/dist/phaser.js" },
-      "require": { "types": "./packages/pog/dist/phaser.d.cts", "default": "./packages/pog/dist/phaser.cjs" }
+      "import": { "types": "./packages/pog-client/dist/phaser.d.ts", "default": "./packages/pog-client/dist/phaser.js" },
+      "require": { "types": "./packages/pog-client/dist/phaser.d.cts", "default": "./packages/pog-client/dist/phaser.cjs" }
     }
   },
-  "files": ["packages/pog/dist"],
+  "files": ["packages/pog-client/dist"],
   "scripts": {
     "build": "npm run build -w performance-of-game",
     "typecheck": "npm run typecheck -w performance-of-game",

@@ -27,7 +27,7 @@ room.onMessage("hit", (msg) => {
 
 After a reconnect the room can have a new socket. Call `detach()` and attach again.
 
-To watch the server itself, see [POS](../../pos) (planned).
+To watch the server itself, see [POG-server](../../pog-server) (planned).
 
 ## WebSocket
 

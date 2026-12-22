@@ -1,4 +1,6 @@
-# POG: Performance Of Game
+# POG-client
+
+The browser half of POG, Performance Of Game. These pages call it POG for short.
 
 A live performance overlay and session log for **Three.js** and **Phaser** games. Add one line, press `` ` `` (backtick), and
 see frame time, draw calls, triangles, culling and network traffic as they change. Export the session as JSON for a bug report.

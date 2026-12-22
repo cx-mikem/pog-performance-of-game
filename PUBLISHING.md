@@ -6,18 +6,18 @@ Nothing here is on npm yet. People install from GitHub:
 npm install performance-of-game@github:cx-mikem/pog-performance-of-game
 ```
 
-That works because the root `package.json` has the same `exports` as `packages/pog` and builds on install (`prepare`).
+That works because the root `package.json` has the same `exports` as `packages/pog-client` and builds on install (`prepare`).
 Keep the two `exports` blocks the same. Pin a version with a tag: `...pog-performance-of-game#v0.3.0`.
 
-## Release POG to npm
+## Release POG-client to npm
 
-The package name is `performance-of-game` (`performance-of-server` is meant for POS). Check that it is still free with
+The package name is `performance-of-game` (`performance-of-game-server` is meant for POG-server). Check that it is still free with
 `npm view performance-of-game`: a 404 means it is.
 
 ```sh
 npm login
 npm test && npm run test:browser
-cd packages/pog
+cd packages/pog-client
 npm pack --dry-run        # only dist/, README.md, LICENSE, CHANGELOG.md, package.json
 npm publish
 ```
