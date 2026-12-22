@@ -1,0 +1,13 @@
+{
+  "name": "pog-client",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:browser": "node test/browser/run.mjs",
+    "test:builds": "node test/builds/run.mjs"
+  }
+}

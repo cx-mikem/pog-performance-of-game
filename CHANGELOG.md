@@ -7,6 +7,60 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0]
+
+POG now supports Three.js as well as Phaser. The package is renamed from `phaser-pog` to `performance-of-game`.
+
+### Moving from phaser-pog 0.2
+
+| Before | Now |
+| --- | --- |
+| `from "phaser-pog"` | `from "performance-of-game/phaser"` |
+| `instrumentDrawCalls(scene, tracked)` needed | On for every scene. `drawCalls: false` turns it off |
+| `spriteCount` series | `objects` |
+| `meta.rendererType`, `meta.gpuRenderer` | `meta.renderer`, `meta.gpu` |
+| `frameSpeed` (px/f) on tracked sprites | `speed` (u/s) |
+| `{ unit: "B/s", aggregate: "sum" }` | `{ unit: "B/s", aggregate: "rate" }` |
+| `subscribe()` on inspectors | Removed. Nothing used it |
+| `?pog=1` | `?pog_on=1`, remembered by the browser tab until `?pog_on=0` |
+| `new PogPlugin(manager, options)` | Options go in the plugin entry's `data` |
+
+`pog.sprites` and `defaultTab: "sprites"` still work; the new name is `objects`.
+
+### Added
+- **The hook**, `performance-of-game/hook`: `pog.renderer()`, `pog.game()` and `pog.room()` from anywhere in your code. It is
+  there in development and empty in a production build.
+- `attachPhaser(pog, game)`: attach to a Phaser game that is already running.
+- **POG-server**: `monitorColyseus(Room)` from `performance-of-game/server`, for Colyseus 0.16 to 0.18, and a **server** tab
+  that shows its numbers in the game. `measure()` names parts of a tick. `performance-of-game/server/register` loads it
+  without a code change.
+- A line above the tabs with the client's frame and the server's tick next to each other.
+- **Three.js**: `registerThreePog(renderer)` and `attachThree(pog, renderer)`, for `WebGLRenderer` and `WebGPURenderer`.
+  Per scene: draw calls, shadow draw calls, triangles, CPU render time, objects, instances, and culling by kind of object.
+  Per renderer: the totals, fps, frame time, geometries, textures, programs and render passes.
+- An engine-independent core: `new Pog()` from `performance-of-game`.
+- `frameMsWorst`: the longest single frame of each bucket, so a one-frame hitch shows.
+- Phaser: `updateMs` and `renderMs` per scene.
+- `"max"` and `"rate"` aggregates.
+- Browser tests on real Three.js and Phaser releases.
+
+### Fixed
+- Installing from GitHub gave a package with no code in it. It now builds on install.
+- Options passed to `registerPog` were ignored.
+- Phaser draw calls counted the whole game once for each instrumented scene, and could count render nodes instead of draws
+  on Phaser 4. They now count real draws, instanced ones included, and split them by scene.
+- `frameMs` used Phaser's smoothed delta, which hides hitches.
+- Scenes added after boot were never tracked, and a restarted scene stayed frozen.
+- Clicks on a row were often lost, because the overlay rebuilt its rows five times a second. It now updates them in place.
+- Entity ids, scene names and channel names were inserted as HTML, so another player's name could inject markup.
+- An id containing `:` could not be inspected.
+- Series read less often than the flush loop showed false zeros.
+- `B/s` and `msg/s` were totals per bucket, not per second.
+- One message payload that could not be serialised made the whole export fail.
+- The Colyseus adapter hooked `onMessage("*")`, which sees only unhandled messages and silenced the SDK's warning about
+  them. It now counts sends by type and reads real sizes from the socket, without serialising each message again.
+- `attachWebSocket` ignored `channelOf` for outbound messages.
+
 ## [0.2.0]
 
 ### Added

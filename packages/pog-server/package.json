@@ -1,0 +1,11 @@
+{
+  "name": "pog-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:colyseus": "node test/colyseus/run.mjs"
+  }
+}
