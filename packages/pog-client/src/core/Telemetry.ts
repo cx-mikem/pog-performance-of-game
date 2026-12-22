@@ -1,3 +1,6 @@
+import type { ServerSnapshot } from "../../../pog-server/src/protocol";
+import type { ServerInspector } from "../inspectors/ServerInspector";
+
 export interface Sample {
   t: number;
   v: number;
@@ -46,6 +49,8 @@ export interface SessionExport {
   entities: Array<{ id: string; meta: Record<string, unknown>; events: NetEvent[]; series: SeriesExport }>;
   scenes: Array<{ key: string; meta: Record<string, string>; series: SeriesExport }>;
   culling: Array<{ sceneKey: string; series: SeriesExport; byKind: Record<string, SeriesExport> }>;
+  /** Set when POG-server answered. `last` is its newest snapshot. */
+  server: { series: SeriesExport; last: ServerSnapshot } | null;
 }
 
 /** The part of POG a network adapter writes to. `Pog` and `PogPlugin` both satisfy it. */
@@ -54,4 +59,7 @@ export interface PogSink {
   countMessage(dir: TransportDirection, channel: string | number): void;
   trackBytes(dir: TransportDirection, bytes: number): void;
   markEvent(type: string, data?: Record<string, unknown>): void;
+  /** Where POG-server's numbers go. A sink without it does not ask for them. */
+  readonly server?: ServerInspector;
+  readonly isVisible?: boolean;
 }

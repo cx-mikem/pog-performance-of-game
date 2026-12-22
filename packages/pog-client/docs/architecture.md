@@ -4,9 +4,9 @@
 src/
 ├── index.ts, three.ts, phaser.ts   the three entry points
 ├── core/        Pog (lifecycle, recording, export), series, ring buffers, frame statistics
-├── inspectors/  scenes, culling, entities, objects: stores with no engine in them
+├── inspectors/  scenes, culling, entities, objects, server: stores with no engine in them
 ├── overlay/     the window: DOM and canvas, no framework
-├── adapters/    Colyseus, WebSocket
+├── adapters/    Colyseus (and asking POG-server for its numbers), WebSocket
 ├── three/       feeds scenes and culling from a renderer
 └── phaser/      feeds scenes from a game, as a global plugin
 ```
@@ -35,6 +35,11 @@ POG does not keep a reference to your scenes, so an old level can be freed.
 - **Scenes:** each scene's own events (`preupdate`, `postupdate`, `prerender`, `render`).
 - **Draw calls:** the WebGL context's four draw functions are wrapped and pass straight through. The Canvas renderer has a
   counter of its own.
+
+## The server tab
+
+POG-server sends one snapshot a second as the room message `pog:server`. Its shape is in `packages/pog-server/src/protocol.ts`,
+which both packages import. `ServerInspector` keeps the snapshots and decides the verdict.
 
 ## Adding an engine
 

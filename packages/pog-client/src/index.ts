@@ -8,6 +8,8 @@ export { EntityInspector, TrackedEntity, type EntityMeta } from "./inspectors/En
 export {
   ObjectInspector, TrackedObject, type ObjectAttachOptions, type TrackableObject,
 } from "./inspectors/ObjectInspector";
+export { ServerInspector, type ServerHealth, type ServerStatus } from "./inspectors/ServerInspector";
 export { attachColyseus, type ColyseusRoomLike } from "./adapters/ColyseusAdapter";
 export { attachWebSocket, type WebSocketAdapterOptions } from "./adapters/WebSocketAdapter";
+export type { ServerSnapshot } from "../../pog-server/src/protocol";
 export type { PogTab } from "./overlay/DomOverlay";

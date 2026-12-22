@@ -2,6 +2,7 @@ import { CullingInspector } from "../inspectors/CullingInspector";
 import { EntityInspector } from "../inspectors/EntityInspector";
 import { ObjectInspector } from "../inspectors/ObjectInspector";
 import { SceneInspector } from "../inspectors/SceneInspector";
+import { ServerInspector } from "../inspectors/ServerInspector";
 import { DomOverlay, type PogTab } from "../overlay/DomOverlay";
 import { MetricsRegistry } from "./MetricsRegistry";
 import { RingBuffer } from "./RingBuffer";
@@ -48,6 +49,8 @@ export class Pog<S extends SceneInspector = SceneInspector> implements PogSink {
   readonly objects: ObjectInspector;
   readonly culling: CullingInspector;
   readonly scenes: S;
+  /** Fed by `attachColyseus` when the server runs POG-server. */
+  readonly server: ServerInspector;
   readonly messages: RingBuffer<MessageRecord>;
   readonly events: RingBuffer<NetEvent>;
 
@@ -69,6 +72,7 @@ export class Pog<S extends SceneInspector = SceneInspector> implements PogSink {
     this.entities = new EntityInspector(bucketMs);
     this.objects = new ObjectInspector(bucketMs);
     this.culling = new CullingInspector(bucketMs);
+    this.server = new ServerInspector(bucketMs);
     this.scenes = createScenes ? createScenes(bucketMs) : (new SceneInspector(bucketMs) as S);
     this.messages = new RingBuffer(this.opts.messageBufferSize);
     this.events = new RingBuffer(this.opts.eventBufferSize);
@@ -118,6 +122,7 @@ export class Pog<S extends SceneInspector = SceneInspector> implements PogSink {
     this.entities.flushAll(now);
     this.scenes.flushAll(now);
     this.culling.flushAll(now);
+    this.server.metrics.flushAll(now);
   }
 
   // ── recording ─────────────────────────────────────────────────────────────
@@ -154,6 +159,10 @@ export class Pog<S extends SceneInspector = SceneInspector> implements PogSink {
   }
 
   // ── overlay ───────────────────────────────────────────────────────────────
+
+  get isVisible(): boolean {
+    return this.visible;
+  }
 
   show(): void {
     if (this.visible) return;
@@ -200,6 +209,7 @@ export class Pog<S extends SceneInspector = SceneInspector> implements PogSink {
         series: c.metrics.exportSeries(),
         byKind: Object.fromEntries(c.kinds().map(({ kind, metrics }) => [kind, metrics.exportSeries()])),
       })),
+      server: this.server.last && { series: this.server.metrics.exportSeries(), last: this.server.last },
     };
   }
 

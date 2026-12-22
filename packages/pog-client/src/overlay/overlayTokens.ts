@@ -41,4 +41,8 @@ export const domOverlayColor = {
   /** Culling card: fill under the visible / processed lines. */
   visibleFill:      "rgba(126, 226, 255, 0.22)",
   processedFill:    "rgba(88, 120, 168, 0.18)",
+  healthOk:         "#7be0a3",
+  /** Behind a row of a server list, as wide as its share. */
+  shareBar:         "rgba(126, 226, 255, 0.13)",
+  hereBar:          "rgba(123, 224, 163, 0.18)",
 } as const;

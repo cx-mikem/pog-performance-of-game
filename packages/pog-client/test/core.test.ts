@@ -148,7 +148,8 @@ describe("adapters", () => {
     ws.dispatchEvent(new MessageEvent("message", { data: new ArrayBuffer(50) }));
     expect(send).toHaveBeenCalledWith("move", { x: 1 });
     expect(pog.globals.list().map((s) => s.name)).toEqual(["msg/move/out", "bytesOut", "bytesIn"]);
-    expect(room.onMessage).not.toHaveBeenCalled();
+    // Only the server tab's own message. A "*" handler would silence the SDK's warnings.
+    expect(room.onMessage.mock.calls.map(([type]) => type)).toEqual(["pog:server"]);
     detach();
     expect(room.send).toBe(send);
     expect(leave.size).toBe(0);

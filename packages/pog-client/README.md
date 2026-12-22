@@ -69,6 +69,7 @@ pog.track("frameMs", dt, { unit: "ms", aggregate: "max" });
 | `entities` | Networked entities: predicted against server position, reconcile error |
 | `objects` | One Phaser GameObject or Three.js Object3D you follow: position, speed, visibility |
 | `global` | Your own series, and what the network adapters record |
+| `server` | The Colyseus server you are connected to, if it runs [POG-server](../pog-server) |
 
 Click a row for its statistics and charts. Drag the header to move the window.
 
@@ -81,15 +82,17 @@ import { attachColyseus } from "performance-of-game";
 const detach = attachColyseus(room, pog);
 ```
 
+This also fills the **server** tab when the server runs [POG-server](../pog-server).
+
 There is an adapter for a raw `WebSocket` too, and `pog.recordMessage()` for anything else.
 
 ## Documentation
 
 [Getting started](./docs/getting-started.md) · [Options](./docs/options.md) · [Inspectors](./docs/inspectors.md) ·
 [Adapters](./docs/adapters.md) · [Session export](./docs/session-export.md) · [Production](./docs/production.md) ·
-[Architecture](./docs/architecture.md) · [FAQ](./docs/faq.md) · [Changelog](./CHANGELOG.md)
+[Architecture](./docs/architecture.md) · [FAQ](./docs/faq.md) · [Changelog](../../CHANGELOG.md)
 
-Coming from `phaser-pog` 0.2? See [moving to 0.3](./CHANGELOG.md#moving-from-phaser-pog-02).
+Coming from `phaser-pog` 0.2? See [moving to 0.3](../../CHANGELOG.md#moving-from-phaser-pog-02).
 
 ## License
 

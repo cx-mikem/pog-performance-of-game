@@ -38,6 +38,8 @@ export class PogPlugin extends Phaser.Plugins.BasePlugin implements PogSink {
   get sprites() { return this.core.objects; }
   get scenes() { return this.core.scenes; }
   get culling() { return this.core.culling; }
+  get server() { return this.core.server; }
+  get isVisible() { return this.core.isVisible; }
   get messages() { return this.core.messages; }
   get events() { return this.core.events; }
 

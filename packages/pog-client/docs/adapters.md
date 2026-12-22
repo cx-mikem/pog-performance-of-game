@@ -25,9 +25,11 @@ room.onMessage("hit", (msg) => {
 });
 ```
 
-After a reconnect the room can have a new socket. Call `detach()` and attach again.
+After a reconnect the room can have a new socket. Call `detach()` and attach again to keep counting bytes; the server tab
+carries on by itself.
 
-To watch the server itself, see [POG-server](../../pog-server) (planned).
+- The **server** tab, if the server runs [POG-server](../../pog-server). POG asks for the numbers only while the overlay is
+  open. Asking is safe on a server without POG-server: it is a ping, not a message the room could reject.
 
 ## WebSocket
 

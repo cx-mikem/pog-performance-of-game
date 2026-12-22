@@ -1,33 +1,124 @@
 {
-  "name": "pog-performance-of-game",
-  "private": true,
-  "description": "Performance tools for browser games: POG-client, and POG-server (planned).",
+  "name": "performance-of-game",
+  "version": "0.3.0",
+  "description": "POG (Performance Of Game): a live performance overlay and session log for Three.js and Phaser games, with a server tab for Colyseus.",
+  "keywords": [
+    "threejs",
+    "three",
+    "webgl",
+    "webgpu",
+    "phaser",
+    "phaser3",
+    "phaser4",
+    "phaser-plugin",
+    "debug",
+    "devtools",
+    "performance",
+    "perf",
+    "fps",
+    "draw-calls",
+    "culling",
+    "gamedev",
+    "multiplayer",
+    "netcode",
+    "colyseus",
+    "websocket",
+    "telemetry",
+    "overlay"
+  ],
   "license": "MIT",
+  "author": "cx-mikem",
+  "homepage": "https://github.com/cx-mikem/pog-performance-of-game#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cx-mikem/pog-performance-of-game.git"
+  },
+  "bugs": {
+    "url": "https://github.com/cx-mikem/pog-performance-of-game/issues"
+  },
   "type": "module",
-  "workspaces": ["packages/pog-client"],
+  "workspaces": [
+    "packages/*"
+  ],
+  "main": "./packages/pog-client/dist/index.cjs",
+  "module": "./packages/pog-client/dist/index.js",
+  "types": "./packages/pog-client/dist/index.d.ts",
   "exports": {
     ".": {
-      "import": { "types": "./packages/pog-client/dist/index.d.ts", "default": "./packages/pog-client/dist/index.js" },
-      "require": { "types": "./packages/pog-client/dist/index.d.cts", "default": "./packages/pog-client/dist/index.cjs" }
+      "import": {
+        "types": "./packages/pog-client/dist/index.d.ts",
+        "default": "./packages/pog-client/dist/index.js"
+      },
+      "require": {
+        "types": "./packages/pog-client/dist/index.d.cts",
+        "default": "./packages/pog-client/dist/index.cjs"
+      }
     },
     "./three": {
-      "import": { "types": "./packages/pog-client/dist/three.d.ts", "default": "./packages/pog-client/dist/three.js" },
-      "require": { "types": "./packages/pog-client/dist/three.d.cts", "default": "./packages/pog-client/dist/three.cjs" }
+      "import": {
+        "types": "./packages/pog-client/dist/three.d.ts",
+        "default": "./packages/pog-client/dist/three.js"
+      },
+      "require": {
+        "types": "./packages/pog-client/dist/three.d.cts",
+        "default": "./packages/pog-client/dist/three.cjs"
+      }
     },
     "./phaser": {
-      "import": { "types": "./packages/pog-client/dist/phaser.d.ts", "default": "./packages/pog-client/dist/phaser.js" },
-      "require": { "types": "./packages/pog-client/dist/phaser.d.cts", "default": "./packages/pog-client/dist/phaser.cjs" }
+      "import": {
+        "types": "./packages/pog-client/dist/phaser.d.ts",
+        "default": "./packages/pog-client/dist/phaser.js"
+      },
+      "require": {
+        "types": "./packages/pog-client/dist/phaser.d.cts",
+        "default": "./packages/pog-client/dist/phaser.cjs"
+      }
+    },
+    "./server": {
+      "import": {
+        "types": "./packages/pog-server/dist/index.d.ts",
+        "default": "./packages/pog-server/dist/index.js"
+      },
+      "require": {
+        "types": "./packages/pog-server/dist/index.d.cts",
+        "default": "./packages/pog-server/dist/index.cjs"
+      }
+    },
+    "./server/register": "./packages/pog-server/dist/register.js"
+  },
+  "files": [
+    "packages/pog-client/dist",
+    "packages/pog-server/dist",
+    "packages/pog-client/README.md",
+    "packages/pog-server/README.md",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": [
+    "./packages/pog-server/dist/register.js"
+  ],
+  "scripts": {
+    "build": "npm run build -w pog-client -w pog-server",
+    "typecheck": "npm run typecheck -w pog-client -w pog-server",
+    "test": "npm test -w pog-client -w pog-server",
+    "test:browser": "npm run test:browser -w pog-client",
+    "test:colyseus": "npm run test:colyseus -w pog-server",
+    "prepare": "npm run build",
+    "prepublishOnly": "npm run typecheck && npm test"
+  },
+  "peerDependencies": {
+    "phaser": ">=3.60.0 <5.0.0",
+    "three": ">=0.150.0"
+  },
+  "peerDependenciesMeta": {
+    "phaser": {
+      "optional": true
+    },
+    "three": {
+      "optional": true
     }
   },
-  "files": ["packages/pog-client/dist"],
-  "scripts": {
-    "build": "npm run build -w performance-of-game",
-    "typecheck": "npm run typecheck -w performance-of-game",
-    "test": "npm test -w performance-of-game",
-    "test:browser": "npm run test:browser -w performance-of-game",
-    "prepare": "npm run build"
-  },
   "devDependencies": {
+    "@types/node": "^22.0.0",
     "@types/three": "^0.187.0",
     "esbuild": "^0.25.0",
     "jsdom": "^26.0.0",
@@ -38,5 +129,11 @@
     "tsup": "^8.0.0",
     "typescript": "^5.3.0",
     "vitest": "^3.0.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

@@ -3,13 +3,15 @@ import type { CullingInspector, TrackedCulling } from "../inspectors/CullingInsp
 import type { EntityInspector } from "../inspectors/EntityInspector";
 import type { ObjectInspector } from "../inspectors/ObjectInspector";
 import type { SceneInspector } from "../inspectors/SceneInspector";
+import type { ServerInspector } from "../inspectors/ServerInspector";
 import { el, formatNumber, KeyedViews } from "./dom";
+import { HealthStrip, ServerPanel } from "./serverViews";
 import { STYLES } from "./styles";
 import { CullCard, RowView, SeriesView, type RowModel } from "./views";
 
-export type PogTab = "scenes" | "culling" | "entities" | "objects" | "global";
+export type PogTab = "scenes" | "culling" | "entities" | "objects" | "global" | "server";
 
-const TABS: readonly PogTab[] = ["scenes", "culling", "entities", "objects", "global"];
+const TABS: readonly PogTab[] = ["scenes", "culling", "entities", "objects", "global", "server"];
 const DRAW_INTERVAL_MS = 200;
 const POSITION_KEY = "pog-overlay-position";
 /** Rows past this are left out: laying out thousands would slow the game being measured. */
@@ -25,6 +27,7 @@ export interface OverlaySource {
   readonly objects: ObjectInspector;
   readonly scenes: SceneInspector;
   readonly culling: CullingInspector;
+  readonly server: ServerInspector;
 }
 
 export interface DomOverlayDeps {
@@ -57,7 +60,16 @@ const EMPTY: Record<PogTab, [title: string, description: string, code: string]> 
   global: ["No global metrics yet",
     "Named series of your own, and what the network adapters record.",
     `pog.track("rtt", rttMs, { unit: "ms" });`],
+  server: ["No server attached",
+    "What the Colyseus room you are in costs its server. It needs one line on each side.",
+    `// client\nattachColyseus(room, pog);\n\n// server\nimport { Room } from "colyseus";\nmonitorColyseus(Room);`],
 };
+
+/** Shown instead of the empty server tab once a server has been asked. */
+const SERVER_WAITING: typeof EMPTY.server = ["Asking the server…", "The first numbers take a second or two.", ""];
+const SERVER_SILENT: typeof EMPTY.server = ["The server does not answer",
+  "Either it does not run POG-server, or it does not let this client see the numbers. In production it lets nobody in until you say who.",
+  `monitorColyseus(Room, {\n  allow: (client) => client.auth?.isDeveloper,\n});`];
 
 export class DomOverlay {
   private root: HTMLDivElement | null = null;
@@ -76,6 +88,8 @@ export class DomOverlay {
   private rows: KeyedViews<RowModel, RowView> | null = null;
   private cards: KeyedViews<{ key: string; culling: TrackedCulling }, CullCard> | null = null;
   private more: HTMLElement | null = null;
+  private serverPanel: ServerPanel | null = null;
+  private strip: HealthStrip | null = null;
   private detailShows: string | null = "";
   private factsHost: HTMLElement | null = null;
   private seriesViews: KeyedViews<{ key: string; series: Series }, SeriesView> | null = null;
@@ -118,7 +132,8 @@ export class DomOverlay {
       this.render();
     });
 
-    const root = el("div", "pog-root", [header, tabs, this.body, this.detail]);
+    this.strip = new HealthStrip(() => this.openTab("server"));
+    const root = el("div", "pog-root", [header, this.strip.root, tabs, this.body, this.detail]);
     root.setAttribute("data-testid", "pog-overlay");
     document.head.appendChild(this.styleTag);
     document.body.appendChild(root);
@@ -154,7 +169,9 @@ export class DomOverlay {
 
   private render(): void {
     this.tabButtons.forEach((b, tab) => b.classList.toggle("active", tab === this.tab));
+    this.strip?.update(this.deps.source.scenes, this.deps.source.server);
     if (this.tab === "culling") this.renderCulling();
+    else if (this.tab === "server") this.renderServer();
     else this.renderRows(this.rowModels());
     this.renderDetail();
   }
@@ -167,12 +184,20 @@ export class DomOverlay {
     return true;
   }
 
-  private renderEmpty(): void {
-    if (!this.switchBody(`empty:${this.tab}`)) return;
-    const [title, description, code] = EMPTY[this.tab];
+  private renderEmpty([title, description, code] = EMPTY[this.tab]): void {
+    if (!this.switchBody(`empty:${title}`)) return;
     this.body.append(el("div", "pog-empty-card", [
-      el("div", "title", [title]), el("div", "desc", [description]), el("pre", "", [el("code", "", [code])]),
+      el("div", "title", [title]), el("div", "desc", [description]), ...(code ? [el("pre", "", [el("code", "", [code])])] : []),
     ]));
+  }
+
+  private renderServer(): void {
+    const { server } = this.deps.source;
+    if (!server.last) {
+      return this.renderEmpty(server.status() === "off" ? EMPTY.server : server.overdue() ? SERVER_SILENT : SERVER_WAITING);
+    }
+    if (this.switchBody("server")) this.body.append((this.serverPanel = new ServerPanel()).root);
+    this.serverPanel!.update(server);
   }
 
   private renderRows(models: RowModel[]): void {
@@ -233,7 +258,8 @@ export class DomOverlay {
   }
 
   private renderDetail(): void {
-    const detail = this.tab !== "culling" && this.selected !== null ? this.detailOf(this.selected) : null;
+    const hasDetail = this.tab !== "culling" && this.tab !== "server";
+    const detail = hasDetail && this.selected !== null ? this.detailOf(this.selected) : null;
     const shows = detail ? `${this.tab}:${this.selected}` : null;
     if (shows !== this.detailShows) {
       this.detailShows = shows;
@@ -245,7 +271,7 @@ export class DomOverlay {
         this.detail.append(el("h4", "", [detail.title]), this.factsHost, seriesHost);
       } else this.detail.append(el("div", "pog-empty", ["select a row to inspect"]));
     }
-    this.detail.style.display = this.tab === "culling" ? "none" : "";
+    this.detail.style.display = hasDetail ? "" : "none";
     if (!detail) return;
     this.factsHost!.replaceChildren(...detail.facts.map(([k, v]) =>
       el("div", "pog-kv", [el("div", "k", [k]), el("div", "v", [v])])));

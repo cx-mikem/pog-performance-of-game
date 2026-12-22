@@ -9,6 +9,7 @@ Each tab of the overlay is backed by an object on `pog`.
 | `entities` | `entities` | You |
 | `objects` | `objects` | You choose the objects; POG samples them |
 | `global` | `globals` | You, and the network adapters |
+| `server` | `server` | `attachColyseus`, from [POG-server](../../pog-server) |
 
 A series groups its readings into buckets of `bucketMs`. How it does so matters when you read it: counts keep the **highest**
 frame of the bucket, times keep the **mean**.

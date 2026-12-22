@@ -6,24 +6,23 @@ Nothing here is on npm yet. People install from GitHub:
 npm install performance-of-game@github:cx-mikem/pog-performance-of-game
 ```
 
-That works because the root `package.json` has the same `exports` as `packages/pog-client` and builds on install (`prepare`).
-Keep the two `exports` blocks the same. Pin a version with a tag: `...pog-performance-of-game#v0.3.0`.
+That works because installing builds the code (`prepare`). Pin a version with a tag: `...pog-performance-of-game#v0.3.0`.
 
-## Release POG-client to npm
+## Release to npm
 
-The package name is `performance-of-game` (`performance-of-game-server` is meant for POG-server). Check that it is still free with
-`npm view performance-of-game`: a 404 means it is.
+POG-client and POG-server are one npm package, `performance-of-game`, published from the root. They share a message format, so
+they must have the same version. The two folders under `packages/` are private and are not published by themselves. Check
+that the name is still free with `npm view performance-of-game`: a 404 means it is.
 
 ```sh
 npm login
-npm test && npm run test:browser
-cd packages/pog-client
-npm pack --dry-run        # only dist/, README.md, LICENSE, CHANGELOG.md, package.json
+npm test && npm run test:browser && npm run test:colyseus
+npm pack --dry-run        # must list both packages/*/dist folders, and the READMEs, LICENSE, CHANGELOG.md, package.json
 npm publish
 ```
 
-`prepublishOnly` type-checks, runs the unit tests and builds; a failure stops the publish. After the first publish, change
-the install line in the READMEs and `docs/getting-started.md` to `npm install performance-of-game`.
+`prepublishOnly` type-checks and runs the unit tests; a failure stops the publish. After the first publish, change the install
+line in the READMEs and `docs/getting-started.md` to `npm install performance-of-game`.
 
 ## Versions
 

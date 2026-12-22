@@ -13,7 +13,7 @@ Pass these to `registerThreePog(renderer, options)`, `registerPog(config, option
 | `bucketMs` | `100` | Width of one sample. A series keeps 600 samples: one minute at 100 ms, five at 500 ms |
 | `messageBufferSize` | `1024` | Network messages kept |
 | `eventBufferSize` | `512` | Events kept |
-| `defaultTab` | `"scenes"` | `"scenes"`, `"culling"`, `"entities"`, `"objects"` or `"global"` |
+| `defaultTab` | `"scenes"` | `"scenes"`, `"culling"`, `"entities"`, `"objects"`, `"global"` or `"server"` |
 
 ## Three.js
 

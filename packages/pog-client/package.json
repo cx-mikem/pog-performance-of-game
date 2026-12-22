@@ -1,63 +1,12 @@
 {
-  "name": "performance-of-game",
-  "version": "0.3.0",
-  "description": "POG (Performance Of Game): a live performance overlay and session log for Three.js and Phaser games, with opt-in multiplayer telemetry.",
-  "keywords": [
-    "threejs", "three", "webgl", "webgpu", "phaser", "phaser3", "phaser4", "phaser-plugin", "debug", "devtools",
-    "performance", "perf", "fps", "draw-calls", "culling", "gamedev", "multiplayer", "netcode", "colyseus",
-    "websocket", "telemetry", "overlay"
-  ],
-  "license": "MIT",
-  "author": "cx-mikem",
-  "homepage": "https://github.com/cx-mikem/pog-performance-of-game/tree/main/packages/pog-client#readme",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/cx-mikem/pog-performance-of-game.git",
-    "directory": "packages/pog-client"
-  },
-  "bugs": {
-    "url": "https://github.com/cx-mikem/pog-performance-of-game/issues"
-  },
+  "name": "pog-client",
+  "private": true,
   "type": "module",
-  "main": "./dist/index.cjs",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "exports": {
-    ".": {
-      "import": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
-      "require": { "types": "./dist/index.d.cts", "default": "./dist/index.cjs" }
-    },
-    "./three": {
-      "import": { "types": "./dist/three.d.ts", "default": "./dist/three.js" },
-      "require": { "types": "./dist/three.d.cts", "default": "./dist/three.cjs" }
-    },
-    "./phaser": {
-      "import": { "types": "./dist/phaser.d.ts", "default": "./dist/phaser.js" },
-      "require": { "types": "./dist/phaser.d.cts", "default": "./dist/phaser.cjs" }
-    }
-  },
-  "files": ["dist", "README.md", "LICENSE", "CHANGELOG.md"],
-  "sideEffects": false,
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:browser": "node test/browser/run.mjs",
-    "prepublishOnly": "npm run typecheck && npm test && npm run build"
-  },
-  "peerDependencies": {
-    "phaser": ">=3.60.0 <5.0.0",
-    "three": ">=0.150.0"
-  },
-  "peerDependenciesMeta": {
-    "phaser": { "optional": true },
-    "three": { "optional": true }
-  },
-  "engines": {
-    "node": ">=18"
-  },
-  "publishConfig": {
-    "access": "public"
+    "test:browser": "node test/browser/run.mjs"
   }
 }

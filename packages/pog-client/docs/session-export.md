@@ -22,6 +22,7 @@ interface SessionExport {
   entities: Array<{ id; meta; events; series }>;
   scenes: Array<{ key; meta; series }>;    // meta: renderer, GPU, resolution, engine
   culling: Array<{ sceneKey; series; byKind }>;
+  server: { series; last } | null;         // from POG-server; last: its newest snapshot
 }
 ```
 

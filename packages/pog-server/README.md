@@ -1,34 +1,96 @@
 # POG-server
 
-**Not built yet.** This folder holds the plan, so the two products have clear edges from the start.
+The server half of POG, Performance Of Game: a live monitor for [Colyseus](https://colyseus.io), shown inside your game. The
+**server** tab of [POG-client](../pog-client) says whether the server is keeping up, and if not, what is holding it up.
 
-POG-server is to a [Colyseus](https://colyseus.io) server what [POG-client](../pog-client) is to the browser: it answers "is the server keeping
-up, and if not, which room and which part of it?"
+![The server tab, with one part of the room taking too long](./docs/server-overload.png)
 
-## Where the line is
+## Set it up
 
-| Question | Product |
+On the server, once, before it listens:
+
+```ts
+import { Room } from "colyseus";
+import { monitorColyseus } from "performance-of-game/server";
+
+monitorColyseus(Room, {
+  allow: (client, room) => client.auth?.isDeveloper === true,
+});
+```
+
+In the game, after joining a room:
+
+```ts
+import { attachColyseus } from "performance-of-game";
+
+attachColyseus(room, pog);
+```
+
+Open the overlay and pick **server**. Install both sides from the same version of POG:
+
+```sh
+npm install performance-of-game@github:cx-mikem/pog-performance-of-game
+```
+
+## Who can see it
+
+`allow` decides, for each client. Without it, everyone can see the numbers during development, and **nobody** can when
+`NODE_ENV` is `"production"`. A client you let in sees the names, ids and load of every room in the process, and the names of
+your message types and `measure()` parts. It never sees the content of a message.
+
+## Name the parts of your tick
+
+POG times the tick, every `clock` timer, every message handler and the state patch by itself. To split your own step further:
+
+```ts
+import { measure } from "performance-of-game/server";
+
+this.setSimulationInterval((dt) => {
+  measure("creatures", () => this.creatures.update(dt));
+  measure("combat", () => this.combat.update(dt));
+});
+```
+
+Give your timers a named function (`function regen() {}`) and the name is shown; others appear as "every 500 ms".
+
+## Reading the tab
+
+| | |
 | --- | --- |
-| Is the frame late, and is it update or rendering? | POG-client |
-| How many bytes and messages does *this* player send and receive? | POG-client |
-| How far is a predicted position from the server's? | POG-client |
-| Is the simulation tick within its budget? | POG-server |
-| What does each room cost, and how large are its state patches? | POG-server |
-| Is the process itself healthy (event-loop delay, memory)? | POG-server |
+| **tick** | Mean and worst time of one tick, against the interval you gave your loop. It includes the room's `clock` timers |
+| **process busy** | Share of the time Node's event loop was running code. At 100% every room in the process is late |
+| **longest stall** | The longest the whole process was held up in the last second, and time spent in garbage collection |
+| **sent** | Bytes to all clients of the room, before the WebSocket's own framing and compression |
+| **Where this room's time goes** | Parts that do not overlap. `simulation` is your step without the parts named inside it |
+| **Sent / Received** | By message type. Names in brackets are Colyseus' own, such as `(state patch)` |
+| **Rooms in this process** | When it is not your room that is slow, it is one of these |
 
-POG-client runs in one player's browser and POG-server in the server process. They share no runtime state.
+The line above the tabs shows the client's frame and the server's tick next to each other, on every tab.
 
-## Proposed first version
+## Without changing the server's code
 
-A proposal, open to change:
+```sh
+NODE_OPTIONS="--import performance-of-game/server/register" npm start
+```
 
-- **Per room:** tick time against its budget (mean, p95, worst), clients, patch size and patch rate, messages in by type,
-  time spent in each message handler.
-- **Per process:** event-loop delay, memory, garbage-collection pauses, number of rooms.
-- **Output:** a snapshot as JSON over an endpoint the game protects itself, and the same session-export idea as POG-client.
-- **Rule:** no per-tick allocation, and nothing collected when it is switched off.
+This needs Node 20.6 or newer. Use a full path to `packages/pog-server/dist/register.js` when POG is not installed in the
+game. `allow` cannot be set this way, so it does nothing in production.
 
-POG-client's metric core (`packages/pog-client/src/core`: series, buckets, ring buffers) does not depend on a browser and is the
-starting point. It becomes a shared package when POG-server needs it, not before.
+## What it costs
 
-Ideas and needs: open an [issue](https://github.com/cx-mikem/pog-performance-of-game/issues).
+With nobody watching, the hooks only pass calls through: the difference was too small to measure. While a developer watches,
+a room of 1000 clients with 60,000 messages a second spent about 17 ms more per second, which is 1.7% of one core. It stops
+12 seconds after the last developer closes the overlay.
+
+## Limits
+
+- One process. Rooms on your other processes are not listed.
+- Synchronous time only: an `async` handler is timed up to its first `await`.
+- Messages over WebTransport's unreliable channel are not counted.
+- It wraps methods of `Room` that Colyseus considers private. Tested on 0.16, 0.17 and 0.18; a version without them gets a
+  clear error at start.
+
+## How it is tested
+
+`npm run test:colyseus` starts real servers of all three versions with their own SDK as the client. The game in the test
+times itself, and POG's numbers must agree with it. Bytes are compared with what the clients' sockets received.

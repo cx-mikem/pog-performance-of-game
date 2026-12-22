@@ -27,6 +27,10 @@ POG now supports Three.js as well as Phaser. The package is renamed from `phaser
 `pog.sprites` and `defaultTab: "sprites"` still work; the new name is `objects`.
 
 ### Added
+- **POG-server**: `monitorColyseus(Room)` from `performance-of-game/server`, for Colyseus 0.16 to 0.18, and a **server** tab
+  that shows its numbers in the game. `measure()` names parts of a tick. `performance-of-game/server/register` loads it
+  without a code change.
+- A line above the tabs with the client's frame and the server's tick next to each other.
 - **Three.js**: `registerThreePog(renderer)` and `attachThree(pog, renderer)`, for `WebGLRenderer` and `WebGPURenderer`.
   Per scene: draw calls, shadow draw calls, triangles, CPU render time, objects, instances, and culling by kind of object.
   Per renderer: the totals, fps, frame time, geometries, textures, programs and render passes.

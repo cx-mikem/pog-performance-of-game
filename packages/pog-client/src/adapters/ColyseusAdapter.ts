@@ -1,11 +1,13 @@
 import { patchMethod } from "../core/patch";
 import type { PogSink } from "../core/Telemetry";
 import { byteSize } from "./byteSize";
+import { attachServer, type ServerRoomLike } from "./serverMonitor";
 
 export interface ColyseusRoomLike {
   send: (type: any, message?: any) => void;
   /** Colyseus signal: call to register, `.remove(cb)` to unregister. */
   onLeave: ((cb: (code: number) => void) => unknown) & { remove?: (cb: (code: number) => void) => void };
+  onMessage?: ServerRoomLike["onMessage"];
   connection?: unknown;
 }
 
@@ -13,7 +15,8 @@ export interface ColyseusRoomLike {
  * Colyseus telemetry:
  *  - messages out, counted per type, by wrapping `room.send`;
  *  - bytes in and out, read from the room's WebSocket, so they are the real
- *    encoded sizes and nothing is serialised a second time.
+ *    encoded sizes and nothing is serialised a second time;
+ *  - the server tab, while the overlay is open, if the server runs POG-server.
  *
  * There is deliberately no `onMessage("*")` hook: Colyseus sends only messages
  * without a handler of their own there, so it would count the wrong set, and
@@ -42,6 +45,10 @@ export function attachColyseus(room: ColyseusRoomLike, pog: PogSink): () => void
   const onLeave = (code: number): void => pog.markEvent("colyseus:leave", { code });
   room.onLeave(onLeave);
   cleanups.push(() => room.onLeave.remove?.(onLeave));
+
+  if (pog.server && room.onMessage) {
+    cleanups.push(attachServer(room as ServerRoomLike, pog.server, () => pog.isVisible === true));
+  }
 
   return () => { for (const fn of cleanups.splice(0)) fn(); };
 }
