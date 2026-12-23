@@ -1,7 +1,7 @@
 import type { CullingSample, KindCounts } from "../inspectors/CullingInspector";
 import type { ThreeCameraLike, ThreeObjectLike, ThreeRenderListLike } from "./types";
 
-function kindOf(o: ThreeObjectLike): string | null {
+export function kindOf(o: ThreeObjectLike): string | null {
   if (o.isMesh) {
     return o.isInstancedMesh ? "instanced" : o.isBatchedMesh ? "batched" : o.isSkinnedMesh ? "skinned" : "mesh";
   }

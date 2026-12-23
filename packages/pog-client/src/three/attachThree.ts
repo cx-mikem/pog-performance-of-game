@@ -3,6 +3,7 @@ import { gpuName } from "../core/gpuName";
 import { patchMethod } from "../core/patch";
 import { Pog, type PogOptions } from "../core/Pog";
 import { TrackedScene } from "../inspectors/SceneInspector";
+import { drawnGroups } from "./drawnGroups";
 import { SceneCensus } from "./sceneCensus";
 import type { ThreeCameraLike, ThreeInfoLike, ThreeObjectLike, ThreeRendererLike, ThreeRenderListLike } from "./types";
 
@@ -30,6 +31,8 @@ export interface ThreeTracker {
   detach(): void;
 }
 
+/** How often what a scene draws is listed, while the overlay is open. */
+const DRAWN_SAMPLE_MS = 1000;
 /** Row for anything rendered that is not a Scene: post-processing quads, single meshes. */
 const PASSES_KEY = "passes";
 /** A scene unseen for this long gives its name to a new scene of the same name (a level reload). */
@@ -47,6 +50,7 @@ class ThreeSceneRow extends TrackedScene {
   rendered = false;
   lastRender = 0;
   lastCensus = -Infinity;
+  lastDrawn = -Infinity;
 }
 
 class Tracker implements ThreeTracker {
@@ -262,6 +266,10 @@ class Tracker implements ThreeTracker {
     if (this.sceneSampleMs <= 0 || !scene.isScene || now - row.lastCensus < this.sceneSampleMs) return;
     // WebGPURenderer keeps its render lists private.
     const list: ThreeRenderListLike | undefined = this.renderer.renderLists?.get(scene, this.depth);
+    if (this.pog.isVisible && now - row.lastDrawn >= DRAWN_SAMPLE_MS) {
+      row.lastDrawn = now;
+      this.pog.objects.drawn.sample(row.key, drawnGroups(scene, list));
+    }
     if (!list) return;
     row.lastCensus = now;
     row.census.take(scene, camera, list);

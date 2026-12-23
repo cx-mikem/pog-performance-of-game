@@ -39,6 +39,7 @@ export class RowView {
     this.pill.style.display = m.pill ? "" : "none";
     setText(this.pill, m.pill ?? "");
     setText(this.label, m.name);
+    if (this.label.title !== m.name) this.label.title = m.name; // the row may have cut it off
     setText(this.value, m.value);
     setText(this.unit, m.unit);
     if (!m.samples) return;

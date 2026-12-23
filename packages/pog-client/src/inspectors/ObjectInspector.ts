@@ -1,4 +1,5 @@
 import { MetricsRegistry } from "../core/MetricsRegistry";
+import { DrawnObjects } from "./DrawnObjects";
 
 /**
  * What POG reads from a tracked object. A Phaser GameObject has `x` / `y` and a
@@ -83,8 +84,12 @@ export class TrackedObject {
 export class ObjectInspector {
   private nextId = 1;
   private readonly tracked = new Map<TrackableObject, TrackedObject>();
+  /** What the scenes draw, found by POG. The objects you `attach` are apart from this. */
+  readonly drawn: DrawnObjects;
 
-  constructor(private readonly bucketMs = 100) {}
+  constructor(private readonly bucketMs = 100) {
+    this.drawn = new DrawnObjects(bucketMs);
+  }
 
   attach(target: TrackableObject, opts: ObjectAttachOptions = {}): TrackedObject {
     const existing = this.tracked.get(target);
@@ -111,5 +116,6 @@ export class ObjectInspector {
     this.tracked.forEach((t, target) => {
       if (!t.sample(now)) this.tracked.delete(target);
     });
+    this.drawn.flushAll(now);
   }
 }

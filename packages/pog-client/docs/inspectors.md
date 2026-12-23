@@ -1,13 +1,14 @@
 # Inspectors
 
-Each tab of the overlay is backed by an object on `pog`.
+Each tab of the overlay is backed by an object on `Pog`. With the hook, get it from `pog.ready((p) => ...)`; the examples
+below call it `pog`.
 
 | Tab | On `pog.` | Filled by |
 | --- | --- | --- |
 | `scenes` | `scenes` | POG, for both engines |
 | `culling` | `culling` | POG for `WebGLRenderer`; you for the rest |
-| `entities` | `entities` | You |
-| `objects` | `objects` | You choose the objects; POG samples them |
+| `entities` | `entities` | One line of yours: `entities.from(list, read)` |
+| `objects` | `objects` | POG, for both engines, and any object you choose to follow |
 | `global` | `globals` | You, and the network adapters |
 | `server` | `server` | `attachColyseus`, from [POG-server](../../pog-server) |
 
@@ -94,6 +95,29 @@ whole or not at all.
 
 ## Entities
 
+How far is each player and creature drawn from where the server says it is? Point POG at the list your game already keeps:
+
+```ts
+pog.entities.from(
+  () => players.values(),
+  (e) => ({ id: e.id, kind: "player", x: e.serverX, y: e.serverY, shownX: e.sprite.x, shownY: e.sprite.y }),
+);
+```
+
+POG reads it ten times a second while the overlay is open, and not at all while it is closed. Rows come and go with the list.
+Return `null` for what should not be followed, such as things that never move: POG follows the first 200. Leave out `shownX`
+and `shownY`, and the row shows the speed instead. Add `label` to show a name instead of the id.
+
+| Series | Meaning |
+| --- | --- |
+| `predictionError` | Distance between the server's position and the one shown. A little is normal: smoothing shows others slightly in the past |
+| `speed` | How fast the server's position moves |
+
+Positions have two axes. In a 3D game pass the two that span the ground, usually `x` and `z`. Distances are labelled `px`; add
+`unit: "m"` for another unit.
+
+To record single events and bytes of an entity, or to feed it at your own pace, register it yourself:
+
 ```ts
 const e = pog.entities.register("player-42", { kind: "player" });
 
@@ -106,10 +130,18 @@ e.recordEvent("hit", { damage: 12 });
 pog.entities.unregister("player-42");
 ```
 
-Positions have two axes. In a 3D game pass the two that span the ground, usually `x` and `z`. Distances are labelled `px`;
-register with `{ unit: "m" }` for another unit.
-
 ## Objects
+
+What your scenes draw, most expensive first, looked up once a second while the overlay is open.
+
+**Three.js:** triangles, copies, meshes and draw calls, for everything of the same name together. The name is the mesh's own,
+or that of the group it is in, or its geometry's or material's. Give your meshes names (`mesh.name = "trees"`), or you see
+`unnamed BufferGeometry`. Shadow maps are not counted. With `WebGLRenderer` this is what is in view; `WebGPURenderer` does not
+tell, so there it is everything the scene could draw.
+
+**Phaser:** how many are visible, by type and texture.
+
+To follow one object, attach it. It then stays at the top of the list:
 
 ```ts
 pog.objects.attach(boss, { label: "boss" });

@@ -1,7 +1,10 @@
 import type Phaser from "phaser";
 import type { Pog } from "../core/Pog";
+import { phaserDrawnGroups } from "./drawnGroups";
 import { GameEvents, SceneEvents } from "./events";
 import { trackScene, type PhaserTrackedScene } from "./PhaserSceneInspector";
+
+const DRAWN_SAMPLE_MS = 1000;
 
 export interface AttachPhaserOptions {
   /** Count draw calls per scene. On WebGL this wraps the context's draw functions. */
@@ -20,7 +23,14 @@ export function attachPhaser(pog: Pog<any>, game: Phaser.Game, opts: AttachPhase
   const { drawCalls = true } = opts;
   const starters = new Map<Phaser.Scene, () => void>();
   const rows = new Set<PhaserTrackedScene>();
+  let lastDrawn = -Infinity;
+  const sampleDrawn = (now: number): void => {
+    if (!pog.isVisible || now - lastDrawn < DRAWN_SAMPLE_MS) return;
+    lastDrawn = now;
+    rows.forEach((row) => { pog.objects.drawn.sample(row.key, row.active ? phaserDrawnGroups(row.scene) : []); });
+  };
   const scan = (): void => {
+    sampleDrawn(performance.now());
     for (const scene of game.scene.scenes) {
       if (starters.has(scene)) continue;
       const attach = (): void => { rows.add(trackScene(pog.scenes, scene, drawCalls)); };
