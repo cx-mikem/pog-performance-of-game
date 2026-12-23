@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0]
+
+### Added
+- The objects tab fills itself: what your scenes draw, most expensive first, for Three.js and Phaser. Also in the export, as
+  `drawn`.
+- `entities.from(list, read)`: point POG at the list of players and creatures your game already keeps, and the entities tab
+  fills itself.
+- `Pog.ready()`, the same as on the hook, so one example works with both.
+
+### Fixed
+- The examples shown in empty tabs did not work with the hook.
+- A game's own styles for `code`, `pre` and headings changed the text inside the overlay.
+- Hover a row to read a name that was cut off.
+- "select a row to inspect" is no longer shown when there are no rows.
+
 ## [0.3.0]
 
 POG now supports Three.js as well as Phaser. The package is renamed from `phaser-pog` to `performance-of-game`.

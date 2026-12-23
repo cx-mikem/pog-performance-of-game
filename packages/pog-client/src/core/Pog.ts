@@ -108,6 +108,11 @@ export class Pog<S extends SceneInspector = SceneInspector> implements PogSink {
     return this;
   }
 
+  /** Calls `use` with this. The hook has the same method, so an example works with either. */
+  ready(use: (pog: this) => void): void {
+    use(this);
+  }
+
   /** Run `fn` when POG is destroyed. Integrations use it to undo their hooks. */
   onDestroy(fn: () => void): void {
     this.cleanups.push(fn);
@@ -122,6 +127,7 @@ export class Pog<S extends SceneInspector = SceneInspector> implements PogSink {
   /** Close every series' open bucket. The flush loop calls it every `bucketMs`. */
   flush(now = performance.now()): void {
     this.objects.sampleAll(now);
+    if (this.visible) this.entities.sampleAll(now);
     this.globals.flushAll(now);
     this.entities.flushAll(now);
     this.scenes.flushAll(now);
@@ -204,6 +210,9 @@ export class Pog<S extends SceneInspector = SceneInspector> implements PogSink {
       messages: this.messages.toArray(),
       entities: this.entities.list().map((e) => ({
         id: e.id, meta: { ...e.meta }, events: e.events.toArray(), series: e.metrics.exportSeries(),
+      })),
+      drawn: this.objects.drawn.list().map(({ scene, last, metrics }) => ({
+        scene, name: last.name, kind: last.kind, facts: Object.fromEntries(last.facts), series: metrics.exportSeries(),
       })),
       scenes: this.scenes.list().map(({ key, tracked }) => ({
         key, meta: { ...tracked.meta }, series: tracked.metrics.exportSeries(),

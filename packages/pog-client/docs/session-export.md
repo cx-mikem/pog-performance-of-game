@@ -20,6 +20,7 @@ interface SessionExport {
   events: NetEvent[];                      // pog.markEvent()
   messages: MessageRecord[];
   entities: Array<{ id; meta; events; series }>;
+  drawn: Array<{ scene; name; kind; facts; series }>;  // the objects tab, as last seen
   scenes: Array<{ key; meta; series }>;    // meta: renderer, GPU, resolution, engine
   culling: Array<{ sceneKey; series; byKind }>;
   server: { series; last } | null;         // from POG-server; last: its newest snapshot

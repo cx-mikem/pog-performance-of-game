@@ -52,6 +52,11 @@ export async function phaserCase(Phaser: any, registerPog: any, webgl: boolean):
   await wait(300);
   check("a tracked object moves", (pog.objects.list()[0].metrics.get("speed")?.stats().max ?? 0) > 0);
 
+  await until(() => pog.objects.drawn.list().length >= 4);
+  equal("what the scenes draw, by type", pog.objects.drawn.list().map((d) => [d.scene, d.last.name, d.last.value]).sort(), [
+    ["HUD", "Rectangle", 1], ["HUD", "Text", 1], ["World", "Rectangle", 122], ["World", "Text", 4],
+  ]);
+
   busy(400);
   await wait(500);
   check("a one-frame hitch shows", row("World").metrics.get("frameMsWorst").stats().max >= 300, row("World").metrics.get("frameMsWorst").stats().max);

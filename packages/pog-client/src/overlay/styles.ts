@@ -42,7 +42,10 @@ export const STYLES = `
 .pog-empty-card pre { background: ${oc.insetBg}; border: 1px solid ${oc.insetBorder}; border-radius: 4px;
   padding: 6px 8px; margin: 0; color: ${oc.codeText}; font-size: 10px; line-height: 1.5;
   white-space: pre-wrap; word-break: break-word; }
-.pog-empty-card code { color: ${oc.accent}; }
+/* Games style these tags for their own pages. */
+.pog-root pre, .pog-root code, .pog-root h4, .pog-root b { font-family: inherit; letter-spacing: normal;
+  text-transform: none; text-shadow: none; }
+.pog-empty-card code { color: ${oc.accent}; font-size: inherit; background: none; padding: 0; }
 .pog-cull-card { padding: 8px; border: 1px solid ${oc.border}; border-radius: 6px;
   margin-bottom: 8px; background: ${oc.detailBg}; }
 .pog-cull-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }

@@ -50,19 +50,19 @@ const EMPTY: Record<PogTab, [title: string, description: string, code: string]> 
     `// Phaser, with autoAttachScenes: false\npog.scenes.attach(scene);`],
   culling: ["No culling samples yet",
     "How many objects you draw against how many you process. Three.js scenes are sampled for you; in Phaser, sample after your own cull pass.",
-    `pog.culling.sample("World", {\n  visible: visibleEntities.length,\n  processed: allEntities.length,\n});`],
+    `pog.ready((p) => p.culling.sample("World", {\n  visible: visibleEntities.length,\n  processed: allEntities.length,\n}));`],
   entities: ["No entities tracked yet",
-    "Register networked entities to compare the server's position with the one shown.",
-    `const e = pog.entities.register(id, { kind: "player" });\ne.recordServerPosition(serverX, serverY);\ne.recordPredictedPosition(shownX, shownY);`],
-  objects: ["No objects tracked yet",
-    "Follow one Phaser GameObject or Three.js Object3D: position, speed, visibility.",
-    `pog.objects.attach(boss, { label: "boss" });`],
+    "Point POG at your game's list of players and creatures, and it shows how far each is drawn from where the server says it is.",
+    `pog.ready((p) => p.entities.from(\n  () => players.values(),\n  (e) => ({\n    id: e.id, kind: "player",\n    x: e.serverX, y: e.serverY,\n    shownX: e.sprite.x, shownY: e.sprite.y,\n  }),\n));`],
+  objects: ["Nothing drawn yet",
+    "What your scenes draw is listed here by itself, a second after the first frame. You can also follow one object: position, speed, visibility.",
+    `pog.ready((p) => p.objects.attach(boss, { label: "boss" }));`],
   global: ["No global metrics yet",
     "Named series of your own, and what the network adapters record.",
-    `pog.track("rtt", rttMs, { unit: "ms" });`],
+    `pog.ready((p) => p.track("rtt", rttMs, { unit: "ms" }));`],
   server: ["No server attached",
     "What the Colyseus room you are in costs its server. It needs one line on each side.",
-    `// client\nattachColyseus(room, pog);\n\n// server\nimport { Room } from "colyseus";\nmonitorColyseus(Room);`],
+    `// client\npog.room(room); // or attachColyseus(room, pog)\n\n// server\nimport { Room } from "colyseus";\nmonitorColyseus(Room);`],
 };
 
 /** Shown instead of the empty server tab once a server has been asked. */
@@ -88,6 +88,7 @@ export class DomOverlay {
   private rows: KeyedViews<RowModel, RowView> | null = null;
   private cards: KeyedViews<{ key: string; culling: TrackedCulling }, CullCard> | null = null;
   private more: HTMLElement | null = null;
+  private rowCount = 0;
   private serverPanel: ServerPanel | null = null;
   private strip: HealthStrip | null = null;
   private detailShows: string | null = "";
@@ -201,6 +202,7 @@ export class DomOverlay {
   }
 
   private renderRows(models: RowModel[]): void {
+    this.rowCount = models.length;
     if (models.length === 0) return this.renderEmpty();
     if (this.switchBody(`rows:${this.tab}`)) {
       const host = el("div");
@@ -209,9 +211,11 @@ export class DomOverlay {
       this.body.append(host, this.more);
     }
     this.rows!.update(models.slice(0, MAX_ROWS));
-    const hidden = models.length - MAX_ROWS;
-    this.more!.style.display = hidden > 0 ? "" : "none";
-    if (hidden > 0) this.more!.textContent = `${hidden} more not shown (the export has them all)`;
+    const hidden = Math.max(0, models.length - MAX_ROWS);
+    const unread = this.tab === "entities" ? this.deps.source.entities.notFollowed : 0;
+    this.more!.style.display = hidden + unread > 0 ? "" : "none";
+    if (unread > 0) this.more!.textContent = `${unread} more not followed`;
+    else if (hidden > 0) this.more!.textContent = `${hidden} more not shown (the export has them all)`;
   }
 
   private renderCulling(): void {
@@ -239,17 +243,22 @@ export class DomOverlay {
             : { ...base, value: last(draws), unit: `draws · ${last(metrics.get("renderMs"))} ms`, samples: draws.samples });
         });
       case "entities":
-        return source.entities.list().map((e) => row(e.id, {
-          name: e.id, pill: e.meta.kind, value: last(e.metrics.get("predictionError")), unit: `${e.unit} off`,
-        }));
+        return source.entities.list().map((e) => {
+          const off = e.metrics.get("predictionError"), shown = off ?? e.metrics.get("speed");
+          return row(e.id, {
+            name: e.meta.label ?? e.id, pill: e.meta.kind, value: last(shown), unit: off || !shown ? `${e.unit} off` : `${e.unit}/s`, samples: shown?.samples,
+          });
+        });
       case "objects":
-        return source.objects.list().map((o) => {
+        return [...source.objects.list().map((o) => {
           const speed = o.metrics.get("speed");
           return row(String(o.id), {
             name: o.opts.label ?? `#${o.id}`, pill: o.target.visible ? undefined : "hidden",
             value: last(speed), unit: "u/s", samples: speed?.samples,
           });
-        });
+        }), ...source.objects.drawn.list().map(({ key, last: d, metrics }) => row(key, {
+          name: d.name, value: formatNumber(d.value), unit: d.unit, samples: metrics.get(d.series)?.samples,
+        }))];
       default:
         return source.globals.list().map((s) => row(s.name, {
           name: s.name, value: last(s), unit: s.unit, samples: s.samples,
@@ -258,7 +267,7 @@ export class DomOverlay {
   }
 
   private renderDetail(): void {
-    const hasDetail = this.tab !== "culling" && this.tab !== "server";
+    const hasDetail = this.tab !== "culling" && this.tab !== "server" && this.rowCount > 0;
     const detail = hasDetail && this.selected !== null ? this.detailOf(this.selected) : null;
     const shows = detail ? `${this.tab}:${this.selected}` : null;
     if (shows !== this.detailShows) {
@@ -292,8 +301,9 @@ export class DomOverlay {
       if (!e) return null;
       const { lastServer, lastPredicted } = e.snapshot();
       return {
-        title: `entity ${key}`,
+        title: e.meta.label ?? `entity ${key}`,
         facts: [
+          ...(e.meta.label ? [["id", key] as [string, string]] : []),
           ["server", lastServer ? at(lastServer.x, lastServer.y) : "—"],
           ["shown", lastPredicted ? at(lastPredicted.x, lastPredicted.y) : "—"],
         ],
@@ -301,6 +311,8 @@ export class DomOverlay {
       };
     }
     if (this.tab === "objects") {
+      const drawn = source.objects.drawn.get(key);
+      if (drawn) return { title: drawn.last.name, facts: [["scene", drawn.scene], ["type", drawn.last.kind], ...drawn.last.facts], series: drawn.metrics.list() };
       const o = source.objects.list().find((t) => String(t.id) === key);
       if (!o) return null;
       const pos = o.position();

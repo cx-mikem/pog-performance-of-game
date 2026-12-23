@@ -3,6 +3,8 @@ import { RingBuffer } from "../core/RingBuffer";
 import type { NetEvent, TransportDirection } from "../core/Telemetry";
 
 export interface EntityMeta {
+  /** Shown instead of the id. */
+  label?: string;
   kind?: string;
   /** Unit shown for this entity's distances: "px" (default), or "m" for a metric 3D world. */
   unit?: string;
@@ -13,6 +15,24 @@ export interface EntityPosition {
   x: number;
   y: number;
 }
+
+/** Where one entity is, in the server's units: what it last said, and what is on the screen. */
+export interface EntityReading {
+  id: string;
+  /** Shown instead of the id. */
+  label?: string;
+  kind?: string;
+  x: number;
+  y: number;
+  shownX?: number;
+  shownY?: number;
+  unit?: string;
+}
+
+/** Following more than this would slow the game being measured, and nobody reads that many rows. */
+const MAX_FOLLOWED = 200;
+/** A position that has not changed for this long is standing still, not waiting for the server's next update. */
+const STILL_MS = 300;
 
 /**
  * One networked entity: the server's position against the one the client shows.
@@ -97,8 +117,68 @@ export class TrackedEntity {
 
 export class EntityInspector {
   private readonly entities = new Map<string, TrackedEntity>();
+  private readonly sources = new Set<(now: number) => void>();
+  /** Entities of the game's lists beyond the number POG follows. */
+  notFollowed = 0;
 
   constructor(private readonly bucketMs = 100) {}
+
+  /**
+   * Follow the entities of a list your game already keeps: POG reads it while
+   * the overlay is open, and adds and drops rows by itself. `read` returns null
+   * for what it should skip. Returns the undo.
+   *
+   *     p.entities.from(() => players.values(), (e) => ({ id: e.id, x: e.x, y: e.y, shownX: e.mesh.x, shownY: e.mesh.y }));
+   */
+  from<T>(list: () => Iterable<T>, read: (entity: T) => EntityReading | null): () => void {
+    const own = new Map<string, { entity: TrackedEntity; x: number; y: number; t: number }>();
+    const seen = new Set<string>();
+    const stop = (): void => {
+      this.sources.delete(sample);
+      own.forEach((_, id) => this.unregister(id));
+      own.clear();
+    };
+    const sample = (now: number): void => {
+      seen.clear();
+      try {
+        for (const item of list()) {
+          const r = read(item);
+          if (!r) continue;
+          if (seen.size >= MAX_FOLLOWED) {
+            this.notFollowed++;
+            continue;
+          }
+          seen.add(r.id);
+          let e = own.get(r.id);
+          if (!e) own.set(r.id, (e = { entity: this.register(r.id, { label: r.label, kind: r.kind, unit: r.unit }), x: NaN, y: NaN, t: 0 }));
+          if (r.x !== e.x || r.y !== e.y || now - e.t >= STILL_MS) {
+            e.entity.recordServerPosition(r.x, r.y, now);
+            e.x = r.x;
+            e.y = r.y;
+            e.t = now;
+          }
+          if (r.shownX !== undefined && r.shownY !== undefined) e.entity.recordPredictedPosition(r.shownX, r.shownY);
+        }
+      } catch (error) {
+        stop();
+        console.error("[POG] reading the game's entities failed, so POG stopped following them", error);
+        return;
+      }
+      own.forEach((_, id) => {
+        if (seen.has(id)) return;
+        this.unregister(id);
+        own.delete(id);
+      });
+    };
+    this.sources.add(sample);
+    return stop;
+  }
+
+  /** Read the lists given to `from`. */
+  sampleAll(now: number): void {
+    this.notFollowed = 0;
+    this.sources.forEach((sample) => sample(now));
+  }
 
   register(id: string, meta: EntityMeta = {}): TrackedEntity {
     let e = this.entities.get(id);

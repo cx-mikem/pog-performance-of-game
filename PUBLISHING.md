@@ -6,7 +6,7 @@ Nothing here is on npm yet. People install from GitHub:
 npm install performance-of-game@github:cx-mikem/pog-performance-of-game
 ```
 
-That works because installing builds the code (`prepare`). Pin a version with a tag: `...pog-performance-of-game#v0.3.0`.
+That works because installing builds the code (`prepare`). Pin a version with a tag: `...pog-performance-of-game#v0.4.0`.
 
 ## Release to npm
 

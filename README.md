@@ -4,8 +4,8 @@ Performance tools for multiplayer browser games. Two products, one for each half
 
 | | What it watches | Works with | Version |
 | --- | --- | --- | --- |
-| **[POG-client](./packages/pog-client)** | The **client**: frame time, draw calls, triangles, culling, GPU memory, entities, network traffic | Three.js, Phaser 3.60+ and Phaser 4 | 0.3.0 |
-| **[POG-server](./packages/pog-server)** | The **server**: tick time and what it is spent on, messages by type, event loop, memory | Colyseus 0.16, 0.17 and 0.18 | 0.3.0 |
+| **[POG-client](./packages/pog-client)** | The **client**: frame time, draw calls, triangles, culling, GPU memory, entities, network traffic | Three.js, Phaser 3.60+ and Phaser 4 | 0.4.0 |
+| **[POG-server](./packages/pog-server)** | The **server**: tick time and what it is spent on, messages by type, event loop, memory | Colyseus 0.16, 0.17 and 0.18 | 0.4.0 |
 
 ![POG-client on a Three.js game](./packages/pog-client/docs/images/three-scenes.png)
 

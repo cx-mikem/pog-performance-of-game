@@ -47,6 +47,8 @@ export interface SessionExport {
   events: NetEvent[];
   messages: MessageRecord[];
   entities: Array<{ id: string; meta: Record<string, unknown>; events: NetEvent[]; series: SeriesExport }>;
+  /** What the scenes last drew, most expensive first. Filled while the overlay is open. */
+  drawn: Array<{ scene: string; name: string; kind: string; facts: Record<string, string>; series: SeriesExport }>;
   scenes: Array<{ key: string; meta: Record<string, string>; series: SeriesExport }>;
   culling: Array<{ sceneKey: string; series: SeriesExport; byKind: Record<string, SeriesExport> }>;
   /** Set when POG-server answered. `last` is its newest snapshot. */

@@ -35,7 +35,18 @@ export async function threeCase(THREE: any, renderer: any, webgl: boolean): Prom
   const m4 = new THREE.Matrix4();
   for (let i = 0; i < 300; i++) crowd.setMatrixAt(i, m4.makeScale(0.2, 0.2, 0.2).setPosition((i % 30) / 3 - 5, 1.5, -Math.floor(i / 30) / 2));
   crowd.frustumCulled = false;
+  crowd.name = "crowd";
   world.add(crowd);
+  // Copies without InstancedMesh: a plain mesh whose geometry is instanced, with room for more than it draws.
+  const grassGeometry = new THREE.InstancedBufferGeometry();
+  grassGeometry.setIndex(box.getIndex());
+  for (const name of ["position", "normal"]) grassGeometry.setAttribute(name, box.getAttribute(name));
+  grassGeometry.setAttribute("aOffset", new THREE.InstancedBufferAttribute(new Float32Array(50 * 3), 3));
+  grassGeometry.instanceCount = 25;
+  const grass = new THREE.Mesh(grassGeometry, mat);
+  grass.name = "grass";
+  grass.frustumCulled = false;
+  world.add(grass);
   world.add(new THREE.HemisphereLight(0xffffff, 0x222222, 1));
   const sun = new THREE.DirectionalLight(0xffffff, 2);
   sun.position.set(5, 10, 5);
@@ -81,9 +92,9 @@ export async function threeCase(THREE: any, renderer: any, webgl: boolean): Prom
   if (webgl) {
     equal("shadow pass is told apart", last(w, "shadowDrawCalls"), 40);
     const c = pog.culling.get("World")!.last();
-    equal("culling by kind", [c?.byKind?.mesh, c?.byKind?.instanced], [{ visible: 40, processed: 100 }, { visible: 1, processed: 1 }]);
+    equal("culling by kind", [c?.byKind?.mesh, c?.byKind?.instanced], [{ visible: 41, processed: 101 }, { visible: 1, processed: 1 }]);
     equal("instances", last(w, "instances"), 300);
-    equal("scene objects", last(w, "objects"), 1 + 100 + 2 + 1 + 2);
+    equal("scene objects", last(w, "objects"), 1 + 100 + 2 + 1 + 1 + 2);
   }
   equal("scenes add up to the total", (last(w, "drawCalls") ?? 0) + (last(h, "drawCalls") ?? 0) + (last(p, "drawCalls") ?? 0), last(total, "drawCalls"));
   check("triangles", (last(w, "triangles") ?? 0) >= 40 * 12 + 300 * 12, last(w, "triangles"));
@@ -92,6 +103,20 @@ export async function threeCase(THREE: any, renderer: any, webgl: boolean): Prom
   check("geometries", (last(total, "geometries") ?? 0) >= 3, last(total, "geometries"));
   check("renderer is named", /WebG/.test(total.meta.renderer ?? ""), total.meta);
   check("a tracked object has a position", pog.objects.list()[0].position() !== null);
+
+  await until(() => pog.objects.drawn.list().length >= 4);
+  const drawn = pog.objects.drawn.list().filter((d) => d.scene === "World").map((d) => [d.last.name, d.last.kind, d.last.value, d.last.facts.map((f) => f[1])]);
+  // WebGPURenderer keeps to itself what is out of view, so there the 60 behind the camera count too.
+  const boxes = webgl ? 40 : 100;
+  equal("what the scene draws, most expensive first", drawn, [
+    ["crowd", "instanced", 300 * 12, ["300", "1", "1"]],
+    ["unnamed BoxGeometry", "mesh", boxes * 12, [String(boxes), String(boxes), String(boxes)]],
+    ["grass", "instanced", 25 * 12, ["25", "1", "1"]],
+  ]);
+  if (webgl) {
+    const world_ = pog.objects.drawn.list().filter((d) => d.scene === "World").reduce((n, d) => n + d.last.value, 0);
+    equal("those triangles are the renderer's own count, less the shadows", world_ + 40 * 12, last(w, "triangles"));
+  }
 
   busy(400);
   await wait(500);

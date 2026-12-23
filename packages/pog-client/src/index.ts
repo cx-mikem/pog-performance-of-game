@@ -4,7 +4,8 @@ export { RingBuffer, SampleRing } from "./core/RingBuffer";
 export type * from "./core/Telemetry";
 export { SceneInspector, TrackedScene, type SceneMeta } from "./inspectors/SceneInspector";
 export { CullingInspector, TrackedCulling, type CullingSample, type KindCounts } from "./inspectors/CullingInspector";
-export { EntityInspector, TrackedEntity, type EntityMeta } from "./inspectors/EntityInspector";
+export { DrawnGroup, DrawnObjects, type DrawnSample } from "./inspectors/DrawnObjects";
+export { EntityInspector, TrackedEntity, type EntityMeta, type EntityReading } from "./inspectors/EntityInspector";
 export {
   ObjectInspector, TrackedObject, type ObjectAttachOptions, type TrackableObject,
 } from "./inspectors/ObjectInspector";

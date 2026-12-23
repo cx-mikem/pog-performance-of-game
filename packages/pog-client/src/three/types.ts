@@ -19,10 +19,25 @@ export interface ThreeObjectLike {
   /** InstancedMesh only. */
   count?: number;
   material?: ThreeMaterialLike | ThreeMaterialLike[];
-  geometry?: { groups: Array<{ materialIndex?: number }> };
+  geometry?: {
+    name?: string;
+    type?: string;
+    groups: Array<{ materialIndex?: number; start: number; count: number }>;
+    index?: { count: number } | null;
+    attributes?: { position?: { count: number } };
+    drawRange?: { start: number; count: number };
+    /** InstancedBufferGeometry: copies drawn by a plain Mesh. Infinity until set; three then uses the buffers' length. */
+    isInstancedBufferGeometry?: boolean;
+    instanceCount?: number;
+    _maxInstanceCount?: number;
+  };
+  /** BatchedMesh only: what it sends in its one draw call. Private in Three.js, so it may be missing. */
+  _multiDrawCounts?: ArrayLike<number>;
+  _multiDrawCount?: number;
 }
 
 export interface ThreeMaterialLike {
+  name?: string;
   visible: boolean;
 }
 
@@ -30,10 +45,16 @@ export interface ThreeCameraLike {
   layers: { mask: number };
 }
 
+export interface ThreeRenderItemLike {
+  object: ThreeObjectLike | null;
+  /** The part of the geometry this material draws, when the mesh has several. */
+  group?: { start: number; count: number } | null;
+}
+
 export interface ThreeRenderListLike {
-  opaque: Array<{ object: ThreeObjectLike | null }>;
-  transmissive: Array<{ object: ThreeObjectLike | null }>;
-  transparent: Array<{ object: ThreeObjectLike | null }>;
+  opaque: ThreeRenderItemLike[];
+  transmissive: ThreeRenderItemLike[];
+  transparent: ThreeRenderItemLike[];
 }
 
 export interface ThreeInfoLike {
